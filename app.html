@@ -147,6 +147,14 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
 .tip{margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff4c2;color:#3d3300;font-size:15px;border:1.5px solid #e8c300}
 .tip p{margin:0 0 8px}.tip .row{gap:8px}
 .tip .btn{min-height:40px;padding:8px 14px}
+.fech{border:2px solid #e8c300}
+.fech .opts{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.fech select,.fech input{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px;color:var(--ink)}
+.fech .dz{display:grid;grid-template-columns:repeat(5,44px);gap:6px;margin:12px 0}
+.fech .dz button{width:44px;height:44px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--acc) 35%,transparent);background:var(--card);font:700 19px "Barlow Condensed",sans-serif;padding:0}
+.fech .dz button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fech .res2{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft)}
+.fech .big{font:700 26px/1.1 "Barlow Condensed",sans-serif;color:var(--acc2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,6 +241,21 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
       <button class="btn" id="b-copy" style="margin-left:auto">Copiar jogos</button>
     </div>
     <div class="games" id="games"><p class="empty">Escolha 10, 20, 30, 40 ou 50 para gerar os jogos.</p></div>
+  </section>
+
+  <section class="card fech" id="fech" hidden aria-labelledby="h-fech">
+    <h2 id="h-fech">Fechamento LotoFácil (garantia matemática)</h2>
+    <p class="lead">Escolha de 16 a 19 dezenas. O aplicativo monta o <b>menor conjunto de jogos</b> que garante 14 pontos (ou 13) <b>se as 15 dezenas sorteadas estiverem entre as suas</b>. É assim que se aumenta de verdade a chance de 14 e 15 pontos.</p>
+    <div class="opts">
+      <label>Quantas dezenas<select id="fe-n"><option>16</option><option>17</option><option selected>18</option><option>19</option></select></label>
+      <label>Garantia<select id="fe-g"><option value="14" selected>14 pontos</option><option value="13">13 pontos (menos jogos)</option></select></label>
+      <button class="btn ghost" id="fe-auto">Preencher com a análise</button>
+      <button class="btn ghost" id="fe-meu">Usar o Meu jogo + análise</button>
+      <button class="btn ghost" id="fe-limpa">Limpar</button>
+    </div>
+    <div class="dz" id="fe-dz" role="group" aria-label="Dezenas do fechamento"></div>
+    <div class="row"><button class="btn" id="fe-go">Montar fechamento</button><span class="status" id="fe-c" style="margin:0"></span></div>
+    <div class="res2" id="fe-out" hidden></div>
   </section>
 
   <section class="card chk" aria-labelledby="h-chk">
@@ -441,7 +464,7 @@ function analyze(draws){
 const ball=(v,cls='')=>`<span class="ball ${cls}">${pad(v)}</span>`;
 const chip=(v,t)=>`<span class="chip"><b>${pad(v)}</b><i>${t}</i></span>`;
 
-function renderAll(){renderRes();renderStats();renderGrid();renderMine();renderGames();renderCheckBoxes(false);renderDB()}
+function renderAll(){$('#fech').hidden=state.g!=='loto';if(state.g==='loto')feRender();renderRes();renderStats();renderGrid();renderMine();renderGames();renderCheckBoxes(false);renderDB()}
 function renderRes(){
   const x=state.cur;
   const nx=state.next;
@@ -788,6 +811,69 @@ async function portao(){
   $('#b-admin').hidden=$('#admin').hidden=!r.usuario.admin;
   return true;
 }
+
+/* ===== Fechamento (desdobramento com garantia) =====
+   Escolhidas N dezenas (16 a 19), lista todas as combinações de 15 delas e
+   escolhe, de forma gulosa, o menor conjunto de jogos tal que QUALQUER
+   combinação de 15 dentro das N fique a no máximo 1 troca (garantia 14) ou
+   2 trocas (garantia 13) de algum jogo escolhido. */
+const FE={sel:[]};
+function feRender(){
+  const n=+$('#fe-n').value;
+  $('#fe-dz').innerHTML=range(1,25).map(v=>`<button type="button" data-v="${v}" aria-pressed="${FE.sel.includes(v)}">${pad(v)}</button>`).join('');
+  $('#fe-c').textContent=`${FE.sel.length} de ${n} dezenas escolhidas`;
+  $('#fe-go').disabled=FE.sel.length!==n;
+}
+function feTop(n,base){const q=lfAtual().q,b=[...new Set(base)].slice(0,n);return[...b,...range(1,25).filter(v=>!b.includes(v)).sort((a,c)=>q[c]-q[a])].slice(0,n).sort(num)}
+function fechar(nums,gar){
+  const N=nums.length,d=15-gar,masks=[];
+  (function rec(start,k,m){if(k===0){masks.push(m);return}for(let i=start;i<=N-k;i++)rec(i+1,k-1,m|(1<<i))})(0,15,0);
+  const idx=new Map(masks.map((m,i)=>[m,i])),M=masks.length;
+  const bola=m=>{const I=[],O=[];for(let i=0;i<N;i++)(m>>i&1?I:O).push(i);const out=[m];
+    for(const i of I)for(const o of O)out.push(m^(1<<i)^(1<<o));
+    if(d>=2)for(let a=0;a<I.length;a++)for(let b=a+1;b<I.length;b++)for(let x=0;x<O.length;x++)for(let y=x+1;y<O.length;y++)out.push(m^(1<<I[a])^(1<<I[b])^(1<<O[x])^(1<<O[y]));
+    return out.map(z=>idx.get(z))};
+  const q=lfAtual().q,forca=masks.map(m=>{let s=0;for(let i=0;i<N;i++)if(m>>i&1)s+=q[nums[i]];return s});
+  const B=masks.map(bola);
+  let melhor=null;
+  const tentativas=M>3000?(d>=2?2:4):12;
+  for(let t=0;t<tentativas;t++){
+    const cnt=new Uint16Array(M),ruido=masks.map(()=>Math.random()*(t?1:0));let falta=M;const esc=[];
+    while(falta>0){
+      let best=-1,bg=-1,bf=-1;
+      for(let c=0;c<M;c++){let g=0;for(const x of B[c])if(!cnt[x])g++;const f=forca[c]+ruido[c];if(g>bg||(g===bg&&f>bf)){bg=g;best=c;bf=f}}
+      for(const x of B[best]){if(!cnt[x])falta--;cnt[x]++}
+      esc.push(best);
+    }
+    /* remove jogos redundantes (tudo o que cobrem já está coberto por outros) */
+    for(let i=esc.length-1;i>=0;i--){const c=esc[i];if(B[c].every(x=>cnt[x]>=2)){B[c].forEach(x=>cnt[x]--);esc.splice(i,1)}}
+    if(!melhor||esc.length<melhor.length)melhor=esc;
+  }
+  return melhor.map(c=>nums.filter((_,i)=>masks[c]>>i&1));
+}
+$('#fe-dz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,n=+$('#fe-n').value,i=FE.sel.indexOf(v);
+  if(i>=0)FE.sel.splice(i,1);else if(FE.sel.length<n)FE.sel.push(v);FE.sel.sort(num);feRender()});
+$('#fe-n').addEventListener('change',()=>{const n=+$('#fe-n').value;if(FE.sel.length>n)FE.sel=FE.sel.slice(0,n);feRender()});
+$('#fe-auto').addEventListener('click',()=>{FE.sel=feTop(+$('#fe-n').value,[]);feRender()});
+$('#fe-meu').addEventListener('click',()=>{const m=state.mine.loto;FE.sel=feTop(+$('#fe-n').value,m.length?m:[]);feRender()});
+$('#fe-limpa').addEventListener('click',()=>{FE.sel=[];$('#fe-out').hidden=true;feRender()});
+$('#fe-go').addEventListener('click',()=>{
+  const n=+$('#fe-n').value,gar=+$('#fe-g').value;if(FE.sel.length!==n)return;
+  $('#fe-go').disabled=true;$('#fe-c').textContent='Calculando…';
+  setTimeout(()=>{
+    const nums=[...FE.sel],jogos=fechar(nums,gar),preco=Number((window.ES_CONFIG&&window.ES_CONFIG.precos||{}).loto)||0;
+    const D=lfDraws().slice(0,15),dentro=D.filter(x=>x.d.every(v=>nums.includes(v))).length;
+    const melhor=D.map(x=>Math.max(...jogos.map(j=>inter(j,x.d))));
+    const dist=[15,14,13,12,11].map(p=>[p,melhor.filter(h=>h===p).length]).filter(x=>x[1]);
+    state.games.loto=jogos;state.qty=jogos.length;renderGames();$('#c-tab').innerHTML='';$('#c-sum').textContent='';
+    $('#fe-out').hidden=false;
+    $('#fe-out').innerHTML=`<div class="big">${jogos.length} jogos · ${brl(preco*jogos.length)}</div>
+      <p><b>Garantia:</b> se as 15 dezenas sorteadas estiverem todas entre as suas ${n} (${nums.map(pad).join(' ')}), pelo menos um destes jogos faz <b>${gar} pontos ou mais</b>.</p>
+      <p><b>Comparação com os últimos ${D.length} concursos</b> (só para referência, não é previsão): as 15 sorteadas ficaram dentro das suas ${n} dezenas ${dentro} ${dentro===1?'vez':'vezes'}. Melhor jogo do fechamento em cada concurso: ${dist.map(x=>`${x[1]}× ${x[0]} pontos`).join(', ')||'menos de 11 pontos'}.</p>
+      <p class="note">Os jogos foram colocados em <b>Gerar jogos</b> (para copiar) e entram na <b>Conferência</b>. A garantia só vale quando as 15 sorteadas estão entre as dezenas escolhidas; escolher bem as ${n} dezenas é a parte da estratégia.</p>`;
+    feRender();$('#games').scrollIntoView({behavior:'smooth',block:'start'});
+  },30);
+});
 
 /* Atualização automática: confere o último sorteio a cada 5 minutos e ao voltar para o app. */
 let ultimaAuto=0;

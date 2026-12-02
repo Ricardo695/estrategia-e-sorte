@@ -7,15 +7,14 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.2.0",
+  versao: "1.3.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "LotoFácil: análise muito mais profunda, com até 45 concursos, comportamento de cada dezena (repetir ou voltar) e pares que saem juntos.",
-    "LotoFácil: autoajuste testado nos últimos concursos reais, com o resultado do teste mostrado no Perfil do jogo.",
-    "LotoFácil: dicas ao marcar um número no volante, com botão para trocar pela dezena indicada.",
-    "LotoFácil: Meu jogo organizado de 5 em 5 e resultado do concurso em uma única linha."
+    "LotoFácil: novo Fechamento com garantia matemática de 14 pontos (ou 13) quando as 15 sorteadas estão entre as suas 16 a 19 dezenas.",
+    "O fechamento mostra a quantidade de jogos, o custo total e como ele teria se saído nos últimos concursos.",
+    "Os jogos do fechamento vão direto para Gerar jogos e para a Conferência."
   ],
 
   /* Preço oficial da aposta simples (Caixa). Atualize se a Caixa reajustar. */
