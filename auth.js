@@ -3,11 +3,13 @@
      (hash SHA-256 do e-mail e PBKDF2 da senha, com sal individual).
    - A lista de usuários fica em usuarios.js e é lida da internet a cada
      abertura, então bloquear ou vencer um acesso vale na hora.
+   - Cada comprador fica preso a um aparelho (campo "d"); sem "d", o acesso vale em qualquer aparelho.
    - Os parâmetros abaixo precisam ser IGUAIS aos da ferramenta gerar-acesso.html. */
 (function () {
   const ITER = 150000;
   const SESSION = 'es-sessao';
   const TRIES = 'es-tentativas';
+  const DEVICE = 'es-aparelho';
   const enc = new TextEncoder();
   const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
   const cfg = () => window.ES_CONFIG || {};
@@ -29,6 +31,23 @@
     const sal = new Uint8Array(salHex.match(/../g).map(h => parseInt(h, 16)));
     const key = await crypto.subtle.importKey('raw', enc.encode(normSenha(senha)), 'PBKDF2', false, ['deriveBits']);
     return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: ITER }, key, 256));
+  }
+
+  /* Código deste aparelho: criado uma vez e guardado neste navegador.
+     O acesso de cada comprador fica preso ao código do aparelho dele. */
+  function codigoAparelho() {
+    let c = store.get(DEVICE);
+    if (!c || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)) {
+      const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(8));
+      const x = [...r].map(n => A[n % A.length]).join('');
+      c = x.slice(0, 4) + '-' + x.slice(4);
+      store.set(DEVICE, c);
+    }
+    return c;
+  }
+  async function chaveAparelho(cod) {
+    const c = String(cod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return hex(await crypto.subtle.digest('SHA-256', enc.encode('es-aparelho|' + c))).slice(0, 32);
   }
 
   /* Lê usuarios.js direto da internet (sem cache). */
@@ -79,10 +98,11 @@
       return { ok: false, msg: 'E-mail ou senha incorretos.' + (rest > 0 && rest <= 2 ? ' Restam ' + rest + ' tentativa(s).' : rest === 0 ? ' Acesso bloqueado por alguns minutos.' : '') };
     }
     const sit = situacao(u);
+    if (sit === 'ok' && u.d && u.d !== await chaveAparelho(codigoAparelho())) return { ok: false, aparelho: true, msg: 'Este acesso está ativado em outro aparelho. Para usar aqui, envie o código deste aparelho (' + codigoAparelho() + ') ao suporte. ' + (cfg().contatoSuporte || '') };
     if (sit === 'bloqueado') return { ok: false, msg: 'Este acesso está bloqueado. ' + (cfg().contatoSuporte || '') };
     if (sit === 'vencido') return { ok: false, msg: 'Seu acesso venceu em ' + u.validade.split('-').reverse().join('/') + '. ' + (cfg().contatoSuporte || '') };
     store.del(TRIES);
-    store.set(SESSION, { k, email: normEmail(email), nome: u.nome || '', validade: u.validade || '', t: Date.now() });
+    store.set(SESSION, { k, email: normEmail(email), nome: u.nome || '', validade: u.validade || '', admin: u.admin === true, t: Date.now() });
     return { ok: true };
   }
 
@@ -95,12 +115,13 @@
     const u = [...lista].reverse().find(x => x && x.k === s.k);
     const sit = situacao(u);
     if (sit !== 'ok') { store.del(SESSION); return { ok: false, motivo: sit }; }
-    s.nome = u.nome || ''; s.validade = u.validade || '';
+    if (u.d && u.d !== await chaveAparelho(codigoAparelho())) { store.del(SESSION); return { ok: false, motivo: 'outro-aparelho' }; }
+    s.nome = u.nome || ''; s.validade = u.validade || ''; s.admin = u.admin === true;
     store.set(SESSION, s);
     return { ok: true, usuario: s };
   }
 
   function sair() { store.del(SESSION); }
 
-  window.ES_AUTH = { entrar, verificar, sair, sessao: () => store.get(SESSION), senhaValida, emailValido, chaveEmail, hashSenha };
+  window.ES_AUTH = { entrar, verificar, sair, sessao: () => store.get(SESSION), senhaValida, emailValido, chaveEmail, hashSenha, codigoAparelho, chaveAparelho };
 })();

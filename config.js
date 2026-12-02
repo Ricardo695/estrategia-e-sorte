@@ -6,7 +6,21 @@
    ============================================================ */
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
-  versao: "1.0.0",
+  marca: "RCMsistemas",
+  versao: "1.1.0",
+
+  /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
+     Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
+  novidades: [
+    "Nova sugestão aprofundada no volante, com perfil estatístico do jogo.",
+    "Novo botão Misturar: junta os números que você marcou com a análise do aplicativo.",
+    "Valor de 1 jogo e valor total na área Gerar jogos.",
+    "Resultados conferidos sozinhos a cada 5 minutos enquanto o aplicativo está aberto."
+  ],
+
+  /* Preço oficial da aposta simples (Caixa). Atualize se a Caixa reajustar. */
+  precos: { mega: 6.00, loto: 3.50 },
+  precosConferidos: "02/12/2026",
 
   /* Link para quem quer comprar ou recuperar acesso.
      Ex.: "https://wa.me/5511999999999" (WhatsApp) ou a página de vendas.
@@ -14,9 +28,15 @@ window.ES_CONFIG = {
   linkCompra: "",
   textoCompra: "Quero comprar meu acesso",
 
-  /* Texto de contato mostrado quando a pessoa esquece a senha.
-     Ex.: "Fale com o suporte pelo WhatsApp (11) 99999-9999". */
-  contatoSuporte: "Fale com quem vendeu o seu acesso para receber uma nova senha.",
+  /* WhatsApp para o comprador enviar o código do aparelho.
+     Ex.: "https://wa.me/5511999999999". Deixe "" para esconder o botão. */
+  whatsappAtivacao: "",
+
+  /* Texto de contato mostrado quando a pessoa esquece a senha ou troca de aparelho. */
+  contatoSuporte: "Fale com quem vendeu o seu acesso.",
+
+  /* Endereço do seu repositório (usado no painel de administração). */
+  github: "https://github.com/Ricardo695/estrategia-e-sorte",
 
   /* Tentativas de senha erradas antes de bloquear, e minutos de bloqueio. */
   maxTentativas: 5,

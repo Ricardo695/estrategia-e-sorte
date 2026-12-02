@@ -58,6 +58,13 @@ input:focus{outline:none;border-color:var(--mega);background:#fff}
 .help.on{display:block}
 .install{display:none;margin-top:16px;width:100%;min-height:48px;border:2px solid var(--mega);background:#fff;color:var(--mega2);border-radius:12px;font:700 16px Barlow,sans-serif;cursor:pointer}
 .install.on{display:block}
+.dev{margin-top:18px;padding:14px;border-radius:14px;background:#f2f7f4;border:1.5px dashed var(--mega)}
+.dev small{display:block;font-weight:700;font-size:13px;color:#3b4a40}
+.dev .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dev b{font:800 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--mega2)}
+.dev p{margin:6px 0 0;font-size:13px;color:#5b625c}
+.wa{display:inline-block;margin-top:8px;font-weight:700;color:var(--mega2)}
+.by{font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin-top:6px;opacity:.95}
 footer{position:relative;text-align:center;font-size:13px;opacity:.85;padding:10px 18px max(18px,env(safe-area-inset-bottom))}
 @media(max-width:860px){.ball{transform:scale(.6);opacity:.55}.ball:nth-child(n+5){display:none}.page{grid-template-columns:minmax(0,1fr);gap:26px;align-items:start}.hero{text-align:center}.hero p{margin-inline:auto}.tags,.feat{justify-content:center}.hero .logo{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){.ball{animation:none}}
@@ -95,9 +102,15 @@ footer{position:relative;text-align:center;font-size:13px;opacity:.85;padding:10
     </div>
     <div class="help" id="help"></div>
     <button class="install" id="install" type="button">Instalar o aplicativo</button>
+    <div class="dev">
+      <small>Código deste aparelho</small>
+      <div class="row"><b id="dev-code">----</b><button class="link" type="button" id="dev-copy">Copiar</button></div>
+      <p>Na compra, envie este código para ativar o aplicativo neste aparelho. Cada acesso funciona em um aparelho.</p>
+      <a class="wa" id="dev-wa" href="#" hidden target="_blank" rel="noopener">Enviar código pelo WhatsApp</a>
+    </div>
   </section>
 </main>
-<footer>Aplicativo independente, sem vínculo com a Caixa Econômica Federal. Os sorteios são aleatórios e não há garantia de prêmio. Jogue com responsabilidade. Proibido para menores de 18 anos.</footer>
+<footer>Aplicativo independente, sem vínculo com a Caixa Econômica Federal. Os sorteios são aleatórios e não há garantia de prêmio. Jogue com responsabilidade. Proibido para menores de 18 anos.<div class="by" id="by">RCMsistemas</div></footer>
 
 <script src="config.js"></script>
 <script src="auth.js"></script>
@@ -113,7 +126,7 @@ footer{position:relative;text-align:center;font-size:13px;opacity:.85;padding:10
 
   const msg = (t, ok) => { $('#msg').textContent = t; $('#msg').className = 'msg' + (ok ? ' ok' : ''); };
 
-  const MOTIVOS = { offline: 'Sem internet. Conecte-se para usar o aplicativo.', vencido: 'Seu acesso venceu. ' + (cfg.contatoSuporte || ''), bloqueado: 'Este acesso foi bloqueado. ' + (cfg.contatoSuporte || ''), 'nao-encontrado': 'Seu acesso não está mais ativo. ' + (cfg.contatoSuporte || ''), saiu: 'Você saiu do aplicativo.' };
+  const MOTIVOS = { offline: 'Sem internet. Conecte-se para usar o aplicativo.', vencido: 'Seu acesso venceu. ' + (cfg.contatoSuporte || ''), bloqueado: 'Este acesso foi bloqueado. ' + (cfg.contatoSuporte || ''), 'nao-encontrado': 'Seu acesso não está mais ativo. ' + (cfg.contatoSuporte || ''), saiu: 'Você saiu do aplicativo.', 'outro-aparelho': 'Este acesso está ativado em outro aparelho. Envie o código abaixo ao suporte para transferir. ' + (cfg.contatoSuporte || '') };
   const motivo = new URLSearchParams(location.search).get('motivo');
   if (motivo && MOTIVOS[motivo]) msg(MOTIVOS[motivo], motivo === 'saiu');
 
@@ -123,6 +136,19 @@ footer{position:relative;text-align:center;font-size:13px;opacity:.85;padding:10
 
   $('#eye').addEventListener('click', () => { const i = $('#senha'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#eye').textContent = show ? 'Ocultar' : 'Mostrar'; $('#eye').setAttribute('aria-pressed', show); });
   $('#senha').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 4); });
+
+  /* código do aparelho */
+  const dev = window.ES_AUTH.codigoAparelho();
+  $('#dev-code').textContent = dev;
+  if (cfg.marca) $('#by').textContent = cfg.marca;
+  $('#dev-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(dev); $('#dev-copy').textContent = 'Copiado!'; } catch (e) { $('#dev-copy').textContent = dev; }
+    setTimeout(() => $('#dev-copy').textContent = 'Copiar', 1800);
+  });
+  if (/^https:\/\/wa\.me\/\d+$/.test(cfg.whatsappAtivacao || '')) {
+    const a = $('#dev-wa'); a.hidden = false;
+    a.href = cfg.whatsappAtivacao + '?text=' + encodeURIComponent('Olá! Quero ativar o Estratégia e Sorte. Código do meu aparelho: ' + dev);
+  }
 
   /* já entrou antes? vai direto */
   const s = window.ES_AUTH.sessao();
