@@ -269,15 +269,29 @@ function norm(g,j){
   const x={n:+(j.concurso??j.numero),date:m[0],d:d.map(Number).sort(num)};
   return valid(g,x)?x:null;
 }
-/* Fontes online, testadas em ordem. A primeira que responder é usada. */
+/* Fontes online. Para o último resultado, todas são consultadas ao mesmo tempo
+   e vale o concurso mais recente (a API da Caixa às vezes demora a atualizar). */
 const SOURCES=[
   (a,n)=>`https://servicebus2.caixa.gov.br/portaldeloterias/api/${a}/${n==='latest'?'':n}`,
-  (a,n)=>`https://loteriascaixa-api.herokuapp.com/api/${a}/${n}`,
-  (a,n)=>`https://api.guidi.dev.br/loteria/${a}/${n==='latest'?'ultimo':n}`
+  (a,n)=>`https://loteriascaixa-api.herokuapp.com/api/${a}/${n}`
 ];
 let offlineAte=0;
+async function fetchOne(src,g,n){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(src(CFG[g].api,n),{signal:ctl.signal,cache:'no-store'});return{reached:true,x:r.ok?norm(g,await r.json()):null}}
+  catch(e){return{reached:false,x:null}}finally{clearTimeout(t)}
+}
+async function fetchLatest(g){
+  if(Date.now()<offlineAte)return null;
+  const rs=await Promise.all(SOURCES.map(s=>fetchOne(s,g,'latest')));
+  let best=null;for(const r of rs)if(r.x&&(!best||r.x.n>best.n))best=r.x;
+  if(best){put(g,best,true);state.online=true;return best}
+  if(!rs.some(r=>r.reached)){state.online=false;offlineAte=Date.now()+60000}
+  return null;
+}
 async function fetchDraw(g,n){
   if(Date.now()<offlineAte)return null;
+  if(n==='latest')return fetchLatest(g);
   const a=CFG[g].api;
   const order=state.src?[state.src,...SOURCES.filter(s=>s!==state.src)]:SOURCES;
   let reached=false;
