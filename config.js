@@ -7,15 +7,15 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.1.0",
+  versao: "1.2.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "Nova sugestão aprofundada no volante, com perfil estatístico do jogo.",
-    "Novo botão Misturar: junta os números que você marcou com a análise do aplicativo.",
-    "Valor de 1 jogo e valor total na área Gerar jogos.",
-    "Resultados conferidos sozinhos a cada 5 minutos enquanto o aplicativo está aberto."
+    "LotoFácil: análise muito mais profunda, com até 45 concursos, comportamento de cada dezena (repetir ou voltar) e pares que saem juntos.",
+    "LotoFácil: autoajuste testado nos últimos concursos reais, com o resultado do teste mostrado no Perfil do jogo.",
+    "LotoFácil: dicas ao marcar um número no volante, com botão para trocar pela dezena indicada.",
+    "LotoFácil: Meu jogo organizado de 5 em 5 e resultado do concurso em uma única linha."
   ],
 
   /* Preço oficial da aposta simples (Caixa). Atualize se a Caixa reajustar. */

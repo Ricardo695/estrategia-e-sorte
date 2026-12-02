@@ -140,6 +140,13 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
 .adm textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Consolas,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 .adm .chkline{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .adm .chkline input{width:auto;min-height:0}
+.res .balls.line{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(2px,.6vw,8px);max-width:900px}
+.res .balls.line .ball{width:100%;font-size:clamp(11px,2.2vw,24px)}
+.slots.g5{display:grid;grid-template-columns:repeat(5,44px);gap:6px}
+@media(max-width:600px){.slots.g5{grid-template-columns:repeat(5,38px)}}
+.tip{margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff4c2;color:#3d3300;font-size:15px;border:1.5px solid #e8c300}
+.tip p{margin:0 0 8px}.tip .row{gap:8px}
+.tip .btn{min-height:40px;padding:8px 14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,6 +216,7 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
           <button class="btn" id="b-mix">Misturar</button>
         </div>
         <div class="mixmsg" id="mix-msg" role="status"></div>
+        <div class="tip" id="tip" hidden role="status"><p id="tip-t"></p><div class="row"><button class="btn" id="tip-sw" hidden>Trocar</button><button class="btn ghost" id="tip-x">Ok</button></div></div>
         <p class="note"><b>Usar sugestão</b> monta um jogo completo com a análise aprofundada. <b>Misturar</b> junta os números que você marcou com a análise do aplicativo: os seus ficam em vermelho e os da análise em cor cheia.</p>
         <div class="perfil" id="perfil" hidden></div>
       </div>
@@ -412,6 +420,7 @@ async function load(n){
   if(!$('#c-num').value)$('#c-num').value=x.n;
   setStatus(onlineNote(),state.online!==true);
   renderAll();
+  if(g==='loto')lfPrefetch();
 }
 
 function analyze(draws){
@@ -437,7 +446,7 @@ function renderRes(){
   const x=state.cur;
   const nx=state.next;
   const nextBox=nx?`<div class="next"><b>Próximo concurso: ${nx.n}</b><br>${nx.data?`O resultado de ${weekday(nx.data).toLowerCase()}, ${nx.data}, ainda não foi divulgado.`:'O resultado ainda não foi divulgado.'} A Caixa publica logo após o sorteio (por volta das 21h, horário de Brasília); toque em Atualizar resultados mais tarde. A análise abaixo usa os 10 últimos concursos já sorteados.</div>`:'';
-  $('#res').innerHTML=`${nextBox}<div class="d" style="margin-top:${nx?14:0}px">${nx?'ÚLTIMO RESULTADO':'DATA DO SORTEIO'}: ${weekday(x.date)}, <span>${x.date}</span></div><h3>RESULTADO DO CONCURSO <b>${x.n}</b></h3><div class="balls">${x.d.map(v=>ball(v)).join('')}</div>`;
+  $('#res').innerHTML=`${nextBox}<div class="d" style="margin-top:${nx?14:0}px">${nx?'ÚLTIMO RESULTADO':'DATA DO SORTEIO'}: ${weekday(x.date)}, <span>${x.date}</span></div><h3>RESULTADO DO CONCURSO <b>${x.n}</b></h3><div class="balls${x.d.length===15?' line':''}">${x.d.map(v=>ball(v)).join('')}</div>`;
 }
 function renderStats(){
   const s=state.st,L=state.last.length;
@@ -456,6 +465,7 @@ function renderGrid(){
 }
 function renderMine(){
   const g=state.g,c=CFG[g],m=[...state.mine[g]].sort(num),ia=state.ia[g];
+  $('#slots').className='slots'+(g==='loto'?' g5':'');
   $('#slots').innerHTML=range(0,c.pick-1).map(i=>`<span class="slot${m[i]?(ia.has(m[i])?' ia':' f'):''}">${m[i]?pad(m[i]):''}</span>`).join('');
   $('#mine-c').textContent=`(${m.length}/${c.pick})`;
   ls.set('es-mine',state.mine);
@@ -467,7 +477,12 @@ function renderPerfil(){
   const rows=perfil(g,m),f=forca(g,m);
   const tag=r=>r[1]>=r[2]&&r[1]<=r[3]?['ok','ideal']:r[1]>=r[4]&&r[1]<=r[5]?['meh','aceitável']:['no','fora do comum'];
   el.hidden=false;
-  el.innerHTML=`<h4>Perfil do seu jogo <span>Força estatística ${f}/100</span></h4><div class="bar10"><span style="width:${f}%"></span></div><ul>${rows.map(r=>{const t=tag(r);return `<li><span>${r[0]}: <b>${r[1]}</b> <i>(ideal ${r[2]===r[3]?r[2]:r[2]+' a '+r[3]})</i></span><span class="${t[0]}">${t[1]}</span></li>`}).join('')}</ul><p class="note">O perfil compara o jogo com o padrão dos sorteios reais e com os 10 últimos concursos. No sorteio, todo jogo tem a mesma chance: a análise ajuda a montar jogos equilibrados, sem garantia de acerto.</p>`;
+  let extra='';
+  if(g==='loto'){const a=lfAtual();if(a.m){const ep=m.reduce((s,v)=>s+a.q[v],0);
+    extra=`<li><span>Pontos esperados pelo modelo</span><span class="ok">${ep.toFixed(1).replace('.',',')} de 15</span></li>`;
+    if(LF.bt)extra+=`<li><span>Teste real: análise aplicada aos últimos ${LF.bt.K} concursos, sem ver o resultado</span><span class="ok">média ${LF.bt.avg.toFixed(1).replace('.',',')} · melhor ${LF.bt.max}</span></li>`;
+    extra+=`<li><span>Concursos usados na análise</span><span>${a.D}${lfBusy?' (buscando mais…)':''}</span></li>`}}
+  el.innerHTML=`<h4>Perfil do seu jogo <span>Força estatística ${f}/100</span></h4><div class="bar10"><span style="width:${f}%"></span></div><ul>${extra}${rows.map(r=>{const t=tag(r);return `<li><span>${r[0]}: <b>${r[1]}</b> <i>(ideal ${r[2]===r[3]?r[2]:r[2]+' a '+r[3]})</i></span><span class="${t[0]}">${t[1]}</span></li>`}).join('')}</ul><p class="note">O perfil compara o jogo com o padrão dos sorteios reais e com os 10 últimos concursos. No sorteio, todo jogo tem a mesma chance: a análise ajuda a montar jogos equilibrados, sem garantia de acerto.</p>`;
 }
 function renderGames(){
   const g=state.g,games=state.games[g];
@@ -491,7 +506,9 @@ function renderPrecos(){
 }
 
 function wperm(arr,wf){return arr.map(v=>[v,Math.random()**(1/Math.max(1e-6,wf(v)))]).sort((a,b)=>b[1]-a[1]).map(p=>p[0])}
-function weight(){const s=state.st,mine=state.mine[state.g];return v=>.3+s.sc[v]+(mine.includes(v)?1.2:0)}
+function weight(){const s=state.st,mine=state.mine[state.g];
+  if(state.g==='loto'){const q=lfAtual().q;return v=>.15+1.6*q[v]+(mine.includes(v)?1.2:0)}
+  return v=>.3+s.sc[v]+(mine.includes(v)?1.2:0)}
 function genMega(q){
   const all=range(1,60),wt=weight(),out=[];
   for(let r=0;r<q/10;r++){
@@ -530,8 +547,8 @@ const PRIMOS=new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59]);
 const MOLD=new Set([1,2,3,4,5,6,10,11,15,16,20,21,22,23,24,25]);
 const FIB=new Set([1,2,3,5,8,13,21,34,55]);
 /* cada linha: [nome, valor, ideal mín, ideal máx, aceitável mín, aceitável máx] */
-function perfil(g,j){
-  const last=state.last[0]?state.last[0].d:[],odd=j.filter(v=>v%2).length,sum=j.reduce((a,b)=>a+b,0),rep=inter(j,last),pri=j.filter(v=>PRIMOS.has(v)).length;
+function perfil(g,j,lastD){
+  const last=lastD||(state.last[0]?state.last[0].d:[]),odd=j.filter(v=>v%2).length,sum=j.reduce((a,b)=>a+b,0),rep=inter(j,last),pri=j.filter(v=>PRIMOS.has(v)).length;
   let seq=1,run=1;for(let i=1;i<j.length;i++){run=j[i]===j[i-1]+1?run+1:1;seq=Math.max(seq,run)}
   if(g==='loto'){
     const mol=j.filter(v=>MOLD.has(v)).length,fib=j.filter(v=>FIB.has(v)).length,rows=[0,0,0,0,0];
@@ -541,7 +558,7 @@ function perfil(g,j){
   const dec=new Set(j.map(v=>Math.floor((v-1)/10))).size;let cons=0;for(let i=1;i<j.length;i++)if(j[i]===j[i-1]+1)cons++;
   return [['Ímpares',odd,2,4,1,5],['Soma das dezenas',sum,150,220,120,250],['Faixas de dezena usadas (1-10, 11-20…)',dec,4,6,3,6],['Pares consecutivos',cons,0,1,0,2],['Números primos',pri,0,3,0,4],['Repetidas do último sorteio',rep,0,1,0,2]];
 }
-function ajuste(g,j){const r=perfil(g,j);return r.reduce((a,x)=>a+(x[1]>=x[2]&&x[1]<=x[3]?1:x[1]>=x[4]&&x[1]<=x[5]?.45:0),0)/r.length}
+function ajuste(g,j,lastD){const r=perfil(g,j,lastD);return r.reduce((a,x)=>a+(x[1]>=x[2]&&x[1]<=x[3]?1:x[1]>=x[4]&&x[1]<=x[5]?.45:0),0)/r.length}
 function faixaSc(g){const c=CFG[g],v=range(1,c.max).map(n=>state.st.sc[n]).sort((a,b)=>b-a),m=a=>a.reduce((x,y)=>x+y,0)/c.pick;return[m(v.slice(-c.pick)),m(v.slice(0,c.pick))]}
 function forcaDe(g,j,fx){const[lo,hi]=fx||faixaSc(g),st=(j.reduce((a,v)=>a+state.st.sc[v],0)/j.length-lo)/Math.max(1e-9,hi-lo);return .6*ajuste(g,j)+.4*Math.max(0,Math.min(1,st))}
 function forca(g,j){return Math.round(100*forcaDe(g,j))}
@@ -558,6 +575,84 @@ function profundo(g,fixos){
     if(best.length<15||sc>best[best.length-1][0]){best.push([sc,j]);best.sort((a,b)=>b[0]-a[0]);if(best.length>15)best.pop()}
   }
   return best[Math.floor(Math.random()*Math.min(best.length,8))][1];
+}
+
+/* ===== LotoFácil: motor aprofundado (v2) =====
+   1) Histórico de até 45 concursos (busca online e guarda no aparelho).
+   2) Para cada dezena: chance de REPETIR quando saiu no último sorteio e de
+      VOLTAR conforme quantos sorteios está ausente, medida nos sorteios reais.
+   3) Pares que mais saem juntos.
+   4) Perfil dos sorteios reais (ímpares, soma, moldura, primos...).
+   5) Busca local: troca dezenas uma a uma enquanto o jogo melhora.
+   6) Autoajuste: testa 5 combinações de pesos nos últimos concursos reais
+      (sem olhar o resultado) e usa a que teria acertado mais. */
+const LF={quer:45,janela:30,key:'',P:null,bt:null,cache:null};
+const LF_PESOS=[
+  {ws:.50,wf:.25,wr:.25,wp:.8,wa:1.2},{ws:.70,wf:.15,wr:.15,wp:.5,wa:1.0},
+  {ws:.35,wf:.35,wr:.30,wp:1.2,wa:1.5},{ws:.55,wf:.10,wr:.35,wp:.3,wa:.8},
+  {ws:.45,wf:.30,wr:.25,wp:0,wa:1.0}];
+function lfDraws(){const out=[];if(!state.cur)return out;for(let n=state.cur.n;n>state.cur.n-LF.quer&&n>0;n--){const x=DB.loto.get(n);if(!x)break;out.push(x)}return out}
+function lfModelo(D){
+  const L=D.length,base=.6,sm=(h,t,pr,w)=>(h+pr*w)/(t+w),has=D.map(x=>new Set(x.d));
+  const f10=Array(26).fill(0),fq=Array(26).fill(0);
+  has.forEach((s,i)=>{for(const v of s){fq[v]++;if(i<10)f10[v]++}});
+  const rep=[...Array(26)].map(()=>[0,0]),ab=[...Array(9)].map(()=>[0,0]);
+  for(let i=L-2;i>=0;i--)for(let v=1;v<=25;v++){let a=0;while(i+1+a<L&&!has[i+1+a].has(v))a++;if(i+1+a>=L)continue;const h=has[i].has(v)?1:0;if(a===0){rep[v][0]+=h;rep[v][1]++}else{const k=Math.min(a,8);ab[k][0]+=h;ab[k][1]++}}
+  const info=[null];
+  for(let v=1;v<=25;v++){let a=0;while(a<L&&!has[a].has(v))a++;const k=Math.min(a,8);
+    info[v]={age:a,st:a===0?sm(rep[v][0],rep[v][1],base,8):sm(ab[k][0],ab[k][1],base,10),fq:sm(fq[v],L,base,10),rc:sm(f10[v],Math.min(10,L),base,6),f10:f10[v]}}
+  const pr=[...Array(26)].map(()=>new Float32Array(26));
+  D.forEach(x=>{const d=x.d;for(let i=0;i<d.length;i++)for(let j=i+1;j<d.length;j++){pr[d[i]][d[j]]++;pr[d[j]][d[i]]++}});
+  return{info,pr,exp:Math.max(1,L*.35),last:D[0].d,L};
+}
+function lfQ(m,P){const q=Array(26).fill(0);for(let v=1;v<=25;v++){const i=m.info[v];q[v]=P.ws*i.st+P.wf*i.fq+P.wr*i.rc}return q}
+function lfScore(m,P,q,j){let s=0,pl=0;for(const v of j)s+=q[v];for(let a=0;a<j.length;a++)for(let b=a+1;b<j.length;b++)pl+=m.pr[j[a]][j[b]];return s+P.wp*(pl/105/m.exp-1)+P.wa*ajuste('loto',j,m.last)}
+function lfBuild(m,P,q,fixos,start){
+  const fx=new Set(fixos);let j=[...start].sort(num),best=lfScore(m,P,q,j),imp=true,pass=0;
+  while(imp&&pass++<40){imp=false;
+    for(let a=0;a<15&&!imp;a++){if(fx.has(j[a]))continue;
+      for(let y=1;y<=25;y++){if(j.includes(y))continue;const t=[...j];t[a]=y;t.sort(num);const s=lfScore(m,P,q,t);if(s>best+1e-9){best=s;j=t;imp=true;break}}}}
+  return[best,j];
+}
+const lfTop=(q,fixos,ruido)=>{const k=range(1,25).filter(v=>!fixos.includes(v)).map(v=>[v,q[v]*(1+(ruido?(Math.random()-.5)*ruido:0))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);return[...fixos,...k.slice(0,15-fixos.length)]};
+function lfCalibrar(D){
+  const K=Math.min(15,D.length-15);if(K<3)return{P:LF_PESOS[0],bt:null};
+  let melhor=null;const mods=range(0,K-1).map(t=>lfModelo(D.slice(t+1,t+1+LF.janela)));
+  for(const P of LF_PESOS){const hits=[];
+    for(let t=0;t<K;t++){const m=mods[t],q=lfQ(m,P),[,j]=lfBuild(m,P,q,[],lfTop(q,[],0));hits.push(inter(j,D[t].d))}
+    const avg=hits.reduce((a,b)=>a+b,0)/K;
+    if(!melhor||avg>melhor.avg)melhor={P,avg,max:Math.max(...hits),hits,K}}
+  return{P:melhor.P,bt:melhor};
+}
+function lfAtual(){
+  const D=lfDraws(),key=(state.cur?state.cur.n:0)+'|'+D.length;
+  if(LF.key!==key&&D.length>=2){const c=lfCalibrar(D);LF.P=c.P;LF.bt=c.bt;const m=lfModelo(D.slice(0,LF.janela));LF.cache={m,q:lfQ(m,LF.P),D:D.length};LF.key=key}
+  return LF.cache||{m:null,q:Array(26).fill(.6),D:D.length};
+}
+function lfSugerir(fixos){
+  const{m,q}=lfAtual(),P=LF.P,res=[];
+  if(!m)return profundo('loto',fixos);
+  for(let r=0;r<10;r++){const[sc,j]=lfBuild(m,P,q,fixos,lfTop(q,fixos,r?0.5:0));if(!res.some(x=>x[1].join()===j.join()))res.push([sc,j])}
+  res.sort((a,b)=>b[0]-a[0]);
+  return res[Math.floor(Math.random()*Math.min(3,res.length))][1];
+}
+const lfIdx=v=>Math.round(lfAtual().q[v]*100);
+function lfMotivo(v){
+  const c=lfAtual();if(!c.m)return'';const i=c.m.info[v],pct=Math.round(i.st*100);
+  return (i.age===0?`saiu no último sorteio e, nessa situação, repetiu em cerca de ${pct}% das vezes`:`está há ${i.age} sorteio${i.age>1?'s':''} sem sair e, nessa situação, voltou em cerca de ${pct}% das vezes`)+`; saiu ${i.f10} vezes nos últimos 10`;
+}
+function lfDica(v){
+  const{q,m}=lfAtual();if(!m)return null;const mine=state.mine.loto;
+  const alt=range(1,25).filter(x=>!mine.includes(x)).sort((a,b)=>q[b]-q[a])[0];
+  if(alt&&q[alt]-q[v]>=.05)return{v,w:alt,t:`Você marcou o ${pad(v)} (índice ${lfIdx(v)}). Prefiro o ${pad(alt)} (índice ${lfIdx(alt)}): ${lfMotivo(alt)}.`};
+  return{v,t:`Boa escolha: o ${pad(v)} tem índice ${lfIdx(v)}, um dos melhores agora. Ele ${lfMotivo(v)}.`};
+}
+let lfBusy=false;
+async function lfPrefetch(){
+  if(lfBusy||state.g!=='loto'||!state.cur)return;lfBusy=true;
+  const n0=state.cur.n,falta=[];for(let n=n0;n>n0-LF.quer&&n>0;n--)if(!DB.loto.has(n))falta.push(n);
+  for(let i=0;i<falta.length&&state.g==='loto';i+=6)await Promise.all(falta.slice(i,i+6).map(n=>fetchDraw('loto',n)));
+  lfBusy=false;renderDB();if(state.g==='loto'){LF.key='';renderPerfil()}
 }
 
 function renderCheckBoxes(keep){
@@ -589,7 +684,7 @@ function renderDB(){
 }
 
 async function switchTo(g){
-  state.g=g;document.body.dataset.g=g;state.qty=0;
+  state.g=g;document.body.dataset.g=g;state.qty=0;mostrarDica(null);
   $('#t-mega').setAttribute('aria-pressed',g==='mega');$('#t-loto').setAttribute('aria-pressed',g==='loto');
   $('#c-num').value='';$('#res').innerHTML='';
   const L=await latest(g);
@@ -614,14 +709,20 @@ $('#f-date').addEventListener('change',async e=>{
 $('#grid').addEventListener('click',e=>{
   const b=e.target.closest('.cell');if(!b)return;
   const v=+b.dataset.v,m=state.mine[state.g],i=m.indexOf(v);
-  if(i>=0){m.splice(i,1);state.ia[state.g].delete(v)}else if(m.length<CFG[state.g].pick)m.push(v);else{setStatus(`O Meu jogo já tem ${CFG[state.g].pick} números. Use Corrigir para trocar.`,true);return}
+  let add=false;
+  if(i>=0){m.splice(i,1);state.ia[state.g].delete(v)}else if(m.length<CFG[state.g].pick){m.push(v);add=true}else{setStatus(`O Meu jogo já tem ${CFG[state.g].pick} números. Use Corrigir para trocar.`,true);return}
   renderGrid();renderMine();renderGames();
+  mostrarDica(state.g==='loto'&&add?lfDica(v):null);
 });
 const mixMsg=t=>{$('#mix-msg').textContent=t};
+let dicaAtual=null;
+function mostrarDica(d){dicaAtual=d;$('#tip').hidden=!d;if(!d)return;$('#tip-t').textContent=d.t;$('#tip-sw').hidden=!d.w;if(d.w)$('#tip-sw').textContent=`Trocar ${pad(d.v)} por ${pad(d.w)}`}
+$('#tip-x').addEventListener('click',()=>mostrarDica(null));
+$('#tip-sw').addEventListener('click',()=>{const d=dicaAtual,g=state.g;if(!d||!d.w)return;const m=state.mine[g],i=m.indexOf(d.v);if(i<0||m.includes(d.w)){mostrarDica(null);return}m[i]=d.w;state.ia[g].add(d.w);mostrarDica(null);mixMsg(`Trocado: ${pad(d.v)} saiu e ${pad(d.w)} entrou.`);renderGrid();renderMine();renderGames()});
 $('#b-fix').addEventListener('click',()=>{const v=state.mine[state.g].pop();state.ia[state.g].delete(v);mixMsg('');renderGrid();renderMine();renderGames()});
-$('#b-clear').addEventListener('click',()=>{state.mine[state.g]=[];state.ia[state.g]=new Set();mixMsg('');renderGrid();renderMine();renderGames()});
+$('#b-clear').addEventListener('click',()=>{state.mine[state.g]=[];state.ia[state.g]=new Set();mixMsg('');mostrarDica(null);renderGrid();renderMine();renderGames()});
 $('#b-sug').addEventListener('click',()=>{
-  if(!state.st)return;const g=state.g,j=profundo(g,[]);
+  if(!state.st)return;const g=state.g,j=g==='loto'?lfSugerir([]):profundo(g,[]);mostrarDica(null);
   state.mine[g]=j;state.ia[g]=new Set(j);
   mixMsg(`Sugestão montada a partir de milhares de combinações analisadas. Força estatística ${forca(g,j)}/100.`);
   renderGrid();renderMine();renderGames();
@@ -630,8 +731,8 @@ $('#b-mix').addEventListener('click',()=>{
   if(!state.st)return;const g=state.g,c=CFG[g],m=[...state.mine[g]].filter(v=>!state.ia[g].has(v));
   if(!m.length){mixMsg('Marque primeiro alguns números no volante (a sua estratégia). Depois toque em Misturar.');return}
   let fx=m;
-  if(m.length>=c.pick)fx=[...m].sort((a,b)=>state.st.sc[b]-state.st.sc[a]).slice(0,Math.ceil(c.pick*.6));
-  const j=profundo(g,fx);state.mine[g]=j;state.ia[g]=new Set(j.filter(v=>!fx.includes(v)));
+  if(m.length>=c.pick){const q=g==='loto'?lfAtual().q:state.st.sc;fx=[...m].sort((a,b)=>q[b]-q[a]).slice(0,Math.ceil(c.pick*.6))}
+  const j=g==='loto'?lfSugerir(fx):profundo(g,fx);mostrarDica(null);state.mine[g]=j;state.ia[g]=new Set(j.filter(v=>!fx.includes(v)));
   mixMsg(`Misturado: ${fx.length} número${fx.length>1?'s':''} seu${fx.length>1?'s':''} + ${c.pick-fx.length} da análise. Força estatística ${forca(g,j)}/100.`);
   renderGrid();renderMine();renderGames();
 });
