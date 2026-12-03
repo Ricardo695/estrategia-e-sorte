@@ -7,18 +7,20 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.4.0",
+  versao: "1.5.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "A análise agora usa os 15 últimos concursos (antes eram 10).",
-    "Novo botão Gerar jogo nas listas Menos saíram, Mais repetiram e Podem sair: a aposta vai para Gerar jogos e para a Conferência.",
-    "Nova área Dezenas teimosinhas: um jogo com as dezenas que mais saíram e, em GERAR JOGOS, 50 jogos teimosinhos extras.",
-    "O Fechamento LotoFácil foi retirado."
+    "Valor de 1 jogo: vem automático e agora você pode digitar outro valor (fica salvo no seu aparelho). Para voltar ao automático, toque em Usar valor automático.",
+    "Dezenas teimosinhas: você pode trocar dezenas do jogo teimosinho antes de gerar.",
+    "Escolha quantos teimosinhos quer gerar, de 1 a 180.",
+    "Nova conferência só dos teimosinhos, separada da conferência de Gerar jogos. Os teimosinhos ficam salvos para conferir depois do sorteio."
   ],
 
-  /* Preço oficial da aposta simples (Caixa). Atualize se a Caixa reajustar. */
+  /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
+     ao abrir o app. Atualize aqui se a Caixa reajustar. O comprador pode digitar
+     outro valor no app (fica salvo só no aparelho dele). */
   precos: { mega: 6.00, loto: 3.50 },
   precosConferidos: "02/12/2026",
 

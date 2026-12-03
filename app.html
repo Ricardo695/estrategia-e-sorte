@@ -111,6 +111,19 @@ tr.win td{background:var(--soft)}
 .tm-base>span{width:auto;margin-right:6px}
 .tm-base .ball{background:#e8c300;color:#141814}
 .teimo .gen{margin-top:12px}
+.tm-base .ball.tr{background:#fff;color:#141814;outline:2px dashed #e8c300}
+.tm-ed{margin-top:10px}
+.tm-vol{margin:10px 0}
+.tm-vol .cell.on{background:#e8c300;color:#141814;border-color:#e8c300}
+.qtd{display:flex;align-items:center;gap:8px;font-weight:700}
+.qtd input{width:90px;font-size:18px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;text-align:center;background:var(--bg);color:var(--ink)}
+.qtd small{font-weight:500;color:var(--mute)}
+#tm-games,#tm-ctab{max-height:560px;overflow:auto}
+.tm-chk{margin-top:18px;padding-top:14px;border-top:2px solid #e8c300}
+.tm-chk h3{font-size:22px}
+.pin span{display:flex;align-items:center;gap:3px;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.pin input{width:62px;font:700 19px/1.1 "Barlow Condensed",sans-serif;border:0;border-bottom:1.5px dashed #3d3300;background:transparent;color:inherit;padding:0}
+.lnk{border:0;background:none;color:var(--acc2);text-decoration:underline;font-weight:600;font-size:13px;cursor:pointer;padding:4px}
 @media(max-width:600px){.tab{padding:10px 14px}.tab b{font-size:22px}.slot{width:38px;height:38px;font-size:17px}.game>span{width:100%}}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.03em}
@@ -237,7 +250,7 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
     <div class="gen" role="group" aria-label="Quantidade de jogos">
       <strong>GERAR<br><small style="font-size:12px">JOGOS</small></strong>
       <button class="btn ghost qty" data-q="10">10</button><button class="btn ghost qty" data-q="20">20</button><button class="btn ghost qty" data-q="30">30</button><button class="btn ghost qty" data-q="40">40</button><button class="btn ghost qty" data-q="50">50</button>
-      <span class="pill" id="p-one"></span><span class="pill" id="p-tot"></span>
+      <label class="pill pin" id="p-one">Valor de 1 jogo<span>R$ <input id="p-val" inputmode="decimal" aria-label="Valor de 1 jogo em reais"></span></label><span class="pill" id="p-tot"></span><button class="lnk" type="button" id="p-auto" hidden>Usar valor automático</button>
       <button class="btn" id="b-copy" style="margin-left:auto">Copiar jogos</button>
     </div>
     <div class="games" id="games"><p class="empty">Escolha 10, 20, 30, 40 ou 50 para gerar os jogos.</p></div>
@@ -247,17 +260,34 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
     <h2 id="h-tm">Dezenas teimosinhas</h2>
     <p class="lead" id="tm-lead"></p>
     <div class="game tm-base"><span>JOGO TEIMOSINHO:</span><div class="balls" id="tm-base"></div></div>
+    <details class="tm-ed" id="tm-ed"><summary>Trocar dezenas do jogo teimosinho</summary>
+      <p class="note">Toque numa dezena marcada para tirar e toque em outra para colocar no lugar. As trocas valem para os jogos que você gerar em seguida.</p>
+      <div class="grid tm-vol" id="tm-vol"></div>
+      <div class="row"><button class="btn ghost" type="button" id="tm-auto">Voltar às dezenas automáticas</button><span class="status" id="tm-ed-msg" style="margin:0"></span></div>
+    </details>
     <div class="gen" role="group" aria-label="Jogos teimosinhos">
+      <label class="qtd">Quantos jogos<input type="number" id="tm-qtd" min="1" max="180" value="50" inputmode="numeric"><small>de 1 a 180</small></label>
       <button class="btn" id="tm-go">GERAR JOGOS</button>
       <span class="pill" id="tm-tot"></span>
       <button class="btn ghost" id="tm-copy" style="margin-left:auto">Copiar teimosinhos</button>
     </div>
-    <div class="games" id="tm-games"><p class="empty">Toque em GERAR JOGOS para criar os 50 jogos teimosinhos extras.</p></div>
+    <div class="status" id="tm-msg"></div>
+    <div class="games" id="tm-games"></div>
+    <div class="tm-chk">
+      <h3>Conferir teimosinhos</h3>
+      <p class="note">Confere só o jogo teimosinho e os teimosinhos gerados. Os jogos de <b>Gerar jogos</b> são conferidos na área <b>Conferindo jogos</b>.</p>
+      <div class="row">
+        <label>Concurso<input type="number" id="tm-cnum" min="1" inputmode="numeric"></label>
+        <button class="btn" id="tm-chk">Conferir teimosinhos</button>
+      </div>
+      <div class="status" id="tm-csum"></div>
+      <div class="scroll" id="tm-ctab"></div>
+    </div>
   </section>
 
   <section class="card chk" aria-labelledby="h-chk">
     <h2 id="h-chk">Conferindo jogos</h2>
-    <p class="lead">Informe o concurso para conferir os jogos gerados (e o Meu jogo). Se o resultado não carregar, digite as dezenas nas caixas.</p>
+    <p class="lead">Informe o concurso para conferir os jogos de <b>Gerar jogos</b>, os jogos das listas e o Meu jogo (os teimosinhos têm conferência própria, na área Dezenas teimosinhas). Se o resultado não carregar, digite as dezenas nas caixas.</p>
     <div class="row">
       <label>Concurso<input type="number" id="c-num" min="1" inputmode="numeric"></label>
       <button class="btn" id="b-chk">Conferir</button>
@@ -505,13 +535,27 @@ function renderGames(){
   renderPrecos();
 }
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+/* Preço de 1 jogo: vem do config.js publicado (lido da internet a cada abertura).
+   O comprador pode digitar outro valor; ele fica salvo neste aparelho. */
+function precoAuto(g){return Number((window.ES_CONFIG&&window.ES_CONFIG.precos||{})[g])||0}
+function precoManual(g){const m=ls.get('es-preco')||{};return Number(m[g])>0?Number(m[g]):0}
+function preco(g){return precoManual(g)||precoAuto(g)}
 function renderPrecos(){
-  const g=state.g,p=Number((window.ES_CONFIG&&window.ES_CONFIG.precos||{})[g])||0,q=state.games[g].length?state.qty:0;
-  const quando=window.ES_CONFIG&&window.ES_CONFIG.precosConferidos?` (preço Caixa em ${window.ES_CONFIG.precosConferidos})`:'';
-  $('#p-one').hidden=$('#p-tot').hidden=!p;
-  $('#p-one').innerHTML=`Valor de 1 jogo<b>${brl(p)}</b>`;$('#p-one').title='Aposta simples da '+CFG[g].name+quando;
+  const g=state.g,p=preco(g),q=state.games[g].length?state.qty:0,inp=$('#p-val');
+  const quando=window.ES_CONFIG&&window.ES_CONFIG.precosConferidos?` em ${window.ES_CONFIG.precosConferidos}`:'';
+  if(document.activeElement!==inp)inp.value=p?p.toFixed(2).replace('.',','):'';
+  $('#p-one').title=precoManual(g)?`Valor digitado por você. Valor automático: ${brl(precoAuto(g))}.`:`Valor automático da aposta simples da ${CFG[g].name} (conferido${quando}). Toque para mudar.`;
+  $('#p-auto').hidden=!precoManual(g);
   $('#p-tot').innerHTML=q?`Total de ${q} jogos<b>${brl(p*q)}</b>`:`Total<b>escolha 10 a 50</b>`;
+  if(state.st)renderTeimoTotal();
 }
+$('#p-val').addEventListener('change',e=>{
+  const g=state.g,v=parseFloat(String(e.target.value).replace(/[^\d,.]/g,'').replace(',','.')),m=ls.get('es-preco')||{};
+  if(v>0&&v<10000&&Math.abs(v-precoAuto(g))>0.001)m[g]=Math.round(v*100)/100;else delete m[g];
+  ls.set('es-preco',m);renderPrecos();
+});
+$('#p-val').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#p-auto').addEventListener('click',()=>{const m=ls.get('es-preco')||{};delete m[state.g];ls.set('es-preco',m);renderPrecos()});
 
 function wperm(arr,wf){return arr.map(v=>[v,Math.random()**(1/Math.max(1e-6,wf(v)))]).sort((a,b)=>b[1]-a[1]).map(p=>p[0])}
 function weight(){const s=state.st,mine=state.mine[state.g];
@@ -678,8 +722,6 @@ async function doCheck(){
   if(mine.length===c.pick)rows.push(['Meu jogo',mine]);
   for(const k in LISTAS){const j=state.lj[g][k];if(j)rows.push(['Lista: '+LISTAS[k].toLowerCase(),j])}
   state.games[g].forEach((j,i)=>rows.push(['Jogo '+(i+1),j]));
-  if(state.st)rows.push(['Jogo teimosinho',teimoBase(g)]);
-  state.tm[g].forEach((j,i)=>rows.push(['Teimosinho '+(i+1),j]));
   if(!rows.length){$('#c-sum').className='status warn';$('#c-sum').textContent='Gere jogos ou complete o Meu jogo para conferir.';$('#c-tab').innerHTML='';return}
   const tiers=g==='mega'?[[4,'Quadra'],[5,'Quina'],[6,'Sena']]:[[11,'11 pts'],[12,'12 pts'],[13,'13 pts'],[14,'14 pts'],[15,'15 pts']];
   const s=new Set(d);let wins=0;
@@ -693,7 +735,7 @@ async function doCheck(){
 async function switchTo(g){
   state.g=g;document.body.dataset.g=g;state.qty=0;mostrarDica(null);
   $('#t-mega').setAttribute('aria-pressed',g==='mega');$('#t-loto').setAttribute('aria-pressed',g==='loto');
-  $('#c-num').value='';$('#res').innerHTML='';
+  $('#c-num').value='';$('#tm-cnum').value='';$('#tm-msg').textContent='';$('#tm-csum').textContent='';$('#tm-ctab').innerHTML='';$('#res').innerHTML='';
   const L=await latest(g);
   if(g!==state.g)return;
   if(L)await load(L.n);else setStatus('Nenhum resultado disponível.',true);
@@ -820,56 +862,118 @@ document.querySelectorAll('[data-lista]').forEach(b=>b.addEventListener('click',
 }));
 
 /* ===== Dezenas teimosinhas =====
-   Jogo base: as dezenas que mais saíram nos últimos concursos analisados.
-   GERAR JOGOS: 50 jogos extras que insistem nas dezenas mais quentes,
-   variando as demais, sem repetir jogo e com perfil equilibrado. */
-const TEIMO_QTD=50;
+   Jogo teimosinho: as dezenas que mais saíram nos concursos analisados
+   (montado sozinho; o comprador pode trocar dezenas antes de gerar).
+   GERAR JOGOS: de 1 a 180 jogos extras que insistem nas dezenas do jogo
+   teimosinho e variam as demais, sem repetir jogo e com perfil equilibrado.
+   Jogos gerados ficam salvos neste aparelho para conferir depois. */
+const TM_MAX=180;
+{const t=ls.get('es-tm');if(t)for(const g of ['mega','loto'])if(t[g]&&Array.isArray(t[g].jogos))state.tm[g]=t[g].jogos;
+ state.tmInfo=t||{mega:null,loto:null}}
 function rankQuentes(g){const s=state.st;return range(1,CFG[g].max).sort((a,b)=>s.f[b]-s.f[a]||s.w[b]-s.w[a]||a-b)}
-function teimoBase(g){return rankQuentes(g).slice(0,CFG[g].pick).sort(num)}
-function genTeimo(g){
-  const c=CFG[g],s=state.st,rk=rankQuentes(g);
-  const nucleo=rk.slice(0,g==='loto'?8:1),pool=rk.slice(0,g==='loto'?21:18).filter(v=>!nucleo.includes(v));
-  const wt=v=>.2+s.f[v]/s.mf+.5*s.w[v]/Math.max(1e-9,...s.w);
-  const out=[],use=Array(c.max+1).fill(0),keys=new Set([teimoBase(g).join()]);
-  const lim=g==='loto'?13:3;
-  for(let k=0;k<TEIMO_QTD;k++){
+function teimoAuto(g){return rankQuentes(g).slice(0,CFG[g].pick).sort(num)}
+function teimoEdit(g){const e=(ls.get('es-tm-edit')||{})[g];return e&&state.cur&&e.n===state.cur.n&&Array.isArray(e.base)?e.base:null}
+function teimoBase(g){return teimoEdit(g)||teimoAuto(g)}
+function salvarEdit(g,base){const e=ls.get('es-tm-edit')||{};if(base)e[g]={n:state.cur.n,base:[...base].sort(num)};else delete e[g];ls.set('es-tm-edit',e)}
+function genTeimo(g,qtd,base){
+  const c=CFG[g],s=state.st,rk=rankQuentes(g),pos=v=>rk.indexOf(v);
+  const auto=teimoAuto(g),b=[...base].sort((x,y)=>(auto.includes(x)-auto.includes(y))||pos(x)-pos(y)); /* trocas do comprador primeiro: entram em todos os jogos */
+  const nucleo=b.slice(0,g==='loto'?8:1);
+  const pool=[...b.slice(nucleo.length),...rk.filter(v=>!b.includes(v)).slice(0,g==='loto'?6:12)];
+  const naBase=new Set(base),wt=v=>(naBase.has(v)?1.4:.5)+s.f[v]/s.mf;
+  const out=[],sets=[],use=Array(c.max+1).fill(0),keys=new Set([[...base].sort(num).join()]);
+  const lim=g==='loto'?13:3,tent=qtd>60?150:400;
+  for(let k=0;k<qtd;k++){
     let best=null,bp=Infinity;
-    for(let a=0;a<400&&bp>0;a++){
+    for(let a=0;a<tent&&bp>0;a++){
       const j=[...nucleo,...wperm(pool,v=>wt(v)/(1+.25*use[v])).slice(0,c.pick-nucleo.length)].sort(num),key=j.join();
       if(keys.has(key))continue;
       let pen=3*(1-ajuste(g,j));
-      for(const h of out){const ov=inter(j,h);if(ov>lim)pen+=1.5*(ov-lim)}
+      for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim)pen+=1.5*(ov-lim)}
       if(pen<bp){bp=pen;best=j}
     }
     if(!best)break;
     out.push(best);keys.add(best.join());best.forEach(v=>use[v]++);
+    const h=new Uint8Array(c.max+1);best.forEach(v=>h[v]=1);sets.push(h);
   }
   return out;
 }
+function renderTeimoTotal(){
+  const g=state.g,p=preco(g),n=state.tm[g].length;
+  $('#tm-tot').innerHTML=n?`Jogo teimosinho + ${n} teimosinho${n>1?'s':''} = ${n+1} jogos<b>${brl(p*(n+1))}</b>`:`Valor do jogo teimosinho<b>${brl(p)}</b>`;
+}
 function renderTeimo(){
   const g=state.g,c=CFG[g],s=state.st;if(!s)return;
-  const base=teimoBase(g),jogos=state.tm[g],p=Number((window.ES_CONFIG&&window.ES_CONFIG.precos||{})[g])||0;
-  $('#tm-lead').textContent=`Jogo montado com as ${c.pick} dezenas que mais saíram nos ${state.last.length} últimos concursos da ${c.name}. Toque em GERAR JOGOS para criar ${TEIMO_QTD} jogos teimosinhos extras: eles insistem nas dezenas mais quentes e variam as outras, para espalhar as chances de ${g==='loto'?'13, 14 e 15 pontos':'quadra, quina e sena'}.`;
-  $('#tm-base').innerHTML=base.map(v=>`<span class="ball sm" title="saiu ${s.f[v]} vezes">${pad(v)}</span>`).join('');
-  $('#tm-tot').hidden=!p;
-  $('#tm-tot').innerHTML=jogos.length?`Total de ${jogos.length+1} jogos<b>${brl(p*(jogos.length+1))}</b>`:`Valor do jogo teimosinho<b>${brl(p)}</b>`;
-  $('#tm-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>TEIMOSINHO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base.includes(v)?'':' off'))).join('')}</div></div>`).join('')+'<p class="note">Em cor cheia: dezenas do jogo teimosinho (as que mais saíram). Em cinza: dezenas que variam.</p>'
-    :`<p class="empty">Toque em GERAR JOGOS para criar os ${TEIMO_QTD} jogos teimosinhos extras.</p>`;
+  const base=teimoBase(g),edit=!!teimoEdit(g),auto=teimoAuto(g),jogos=state.tm[g],info=state.tmInfo[g];
+  const ult=state.cur?` (do ${state.last[state.last.length-1].n} ao ${state.cur.n}, o mais recente)`:'';
+  $('#tm-lead').textContent=`Jogo montado sozinho com as ${c.pick} dezenas que mais saíram nos ${state.last.length} últimos concursos da ${c.name}${ult}. Se quiser, troque dezenas antes de gerar. Depois escolha quantos jogos quer (de 1 a ${TM_MAX}) e toque em GERAR JOGOS: os teimosinhos insistem nessas dezenas e variam as outras.`;
+  $('#tm-base').innerHTML=base.map(v=>`<span class="ball sm${auto.includes(v)?'':' tr'}" title="saiu ${s.f[v]} vezes">${pad(v)}</span>`).join('')+(base.length<c.pick?`<span class="note" style="margin:0 6px">faltam ${c.pick-base.length}</span>`:'');
+  $('#tm-vol').className='grid tm-vol '+c.cols;
+  $('#tm-vol').innerHTML=range(1,c.max).map(v=>`<button type="button" class="cell${base.includes(v)?' on':''}" data-v="${v}" aria-pressed="${base.includes(v)}"><b>${pad(v)}</b><i>${s.f[v]}x</i></button>`).join('');
+  $('#tm-auto').hidden=!edit;
+  $('#tm-ed-msg').textContent=edit?`Jogo teimosinho com troca${base.filter(v=>!auto.includes(v)).length>1?'s':''} sua${base.filter(v=>!auto.includes(v)).length>1?'s':''} (contorno tracejado).`:'';
+  $('#tm-go').disabled=base.length!==c.pick;
+  renderTeimoTotal();
+  const bj=info&&info.base?info.base:base;
+  $('#tm-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>TEIMOSINHO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(bj.includes(v)?'':' off'))).join('')}</div></div>`).join('')+`<p class="note">Em cor cheia: dezenas do jogo teimosinho usado para gerar. Em cinza: dezenas que variam.${info&&info.n?` Gerados com a análise até o concurso ${info.n}.`:''}</p>`
+    :`<p class="empty">Escolha quantos jogos quer (de 1 a ${TM_MAX}) e toque em GERAR JOGOS.</p>`;
+  if(!$('#tm-cnum').value&&state.cur)$('#tm-cnum').value=state.cur.n;
   renderListas();
 }
+$('#tm-vol').addEventListener('click',e=>{
+  const b=e.target.closest('.cell');if(!b||!state.st)return;
+  const g=state.g,c=CFG[g],v=+b.dataset.v,base=[...teimoBase(g)],i=base.indexOf(v);
+  if(i>=0)base.splice(i,1);
+  else if(base.length<c.pick)base.push(v);
+  else{$('#tm-ed-msg').textContent=`O jogo já tem ${c.pick} dezenas: toque primeiro numa dezena marcada para tirar.`;return}
+  const auto=teimoAuto(g);
+  salvarEdit(g,base.length===c.pick&&[...base].sort(num).join()===auto.join()?null:base);
+  renderTeimo();
+});
+$('#tm-auto').addEventListener('click',()=>{salvarEdit(state.g,null);renderTeimo()});
+$('#tm-qtd').addEventListener('change',e=>{let q=Math.round(+e.target.value);if(!(q>=1))q=1;if(q>TM_MAX)q=TM_MAX;e.target.value=q});
 $('#tm-go').addEventListener('click',()=>{
-  if(!state.st)return;const g=state.g;$('#tm-go').disabled=true;$('#tm-go').textContent='GERANDO…';
-  setTimeout(()=>{state.tm[g]=genTeimo(g);renderTeimo();$('#tm-go').disabled=false;$('#tm-go').textContent='GERAR JOGOS';$('#c-tab').innerHTML='';$('#c-sum').textContent=''},20);
+  if(!state.st)return;const g=state.g,c=CFG[g],base=teimoBase(g);
+  if(base.length!==c.pick){$('#tm-msg').className='status warn';$('#tm-msg').textContent=`Complete o jogo teimosinho com ${c.pick} dezenas antes de gerar.`;return}
+  let q=Math.round(+$('#tm-qtd').value);if(!(q>=1))q=1;if(q>TM_MAX)q=TM_MAX;$('#tm-qtd').value=q;
+  $('#tm-go').disabled=true;$('#tm-go').textContent='GERANDO…';$('#tm-msg').textContent='';
+  setTimeout(()=>{
+    const jogos=genTeimo(g,q,base);state.tm[g]=jogos;state.tmInfo[g]={n:state.cur.n,base:[...base]};
+    const t=ls.get('es-tm')||{};t[g]={n:state.cur.n,base:[...base],jogos};ls.set('es-tm',t);
+    $('#tm-go').textContent='GERAR JOGOS';renderTeimo();
+    $('#tm-msg').className='status'+(jogos.length<q?' warn':'');
+    $('#tm-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com estas dezenas).`:`${jogos.length} teimosinho${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}.`;
+    $('#tm-ctab').innerHTML='';$('#tm-csum').textContent='';
+  },20);
 });
 $('#tm-copy').addEventListener('click',async()=>{
   const g=state.g;if(!state.st)return;
-  const lines=['Jogo teimosinho: '+teimoBase(g).map(pad).join(' '),...state.tm[g].map((j,i)=>`Teimosinho ${i+1}: `+j.map(pad).join(' '))];
+  const info=state.tmInfo[g],lines=['Jogo teimosinho: '+(info&&info.base?info.base:teimoBase(g)).map(pad).join(' '),...state.tm[g].map((j,i)=>`Teimosinho ${i+1}: `+j.map(pad).join(' '))];
   const txt=`${CFG[g].name} — Dezenas teimosinhas — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
   try{await navigator.clipboard.writeText(txt);$('#tm-copy').textContent='Copiado!'}catch(e){
     const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();
     try{document.execCommand('copy');$('#tm-copy').textContent='Copiado!'}catch(_){$('#tm-copy').textContent='Não foi possível copiar'}t.remove()}
   setTimeout(()=>$('#tm-copy').textContent='Copiar teimosinhos',1800);
 });
+/* Conferência só dos teimosinhos */
+async function conferirTeimo(){
+  const g=state.g,c=CFG[g],n=+$('#tm-cnum').value,sum=$('#tm-csum');
+  if(!(n>0)){sum.className='status warn';sum.textContent='Digite o número do concurso.';return}
+  const info=state.tmInfo[g],base=info&&info.base?info.base:teimoBase(g);
+  const rows=[['Jogo teimosinho',[...base].sort(num)],...state.tm[g].map((j,i)=>['Teimosinho '+(i+1),j])];
+  sum.className='status';sum.textContent='Buscando concurso '+n+'…';
+  const x=await getDraw(g,n);if(g!==state.g)return;
+  if(!x){sum.className='status warn';sum.textContent=`O resultado do concurso ${n} ainda não está disponível. Tente de novo depois do sorteio (com internet).`;$('#tm-ctab').innerHTML='';return}
+  const tiers=g==='mega'?[[4,'Quadra'],[5,'Quina'],[6,'Sena']]:[[11,'11 pts'],[12,'12 pts'],[13,'13 pts'],[14,'14 pts'],[15,'15 pts']];
+  const sd=new Set(x.d),cont={};let wins=0;
+  const lin=rows.map(([name,j])=>{const p=inter(j,x.d);if(p>=tiers[0][0]){wins++;cont[p]=(cont[p]||0)+1}return[p,name,j]});
+  const body=lin.map(([p,name,j])=>`<tr class="${p>=tiers[0][0]?'win':''}"><td>${name}</td><td><div class="balls" style="margin:0;gap:4px;flex-wrap:nowrap">${j.map(v=>ball(v,'sm '+(sd.has(v)?'hit':'off'))).join('')}</div></td><td class="n"><b>${p}</b></td>${tiers.map(t=>`<td class="n">${p===t[0]?'<span class="yes">✔</span>':''}</td>`).join('')}</tr>`).join('');
+  $('#tm-ctab').innerHTML=`<table><thead><tr><th>Jogo</th><th>Dezenas</th><th class="n">Pontos</th>${tiers.map(t=>`<th class="n">${t[1]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  const resumo=tiers.slice().reverse().map(t=>`${t[1]}: ${cont[t[0]]||0}`).join(' · ');
+  sum.textContent=`Concurso ${n} (${x.date}): ${wins} de ${rows.length} jogo${rows.length>1?'s':''} premiado${wins===1?'':'s'}. ${resumo}. Melhor resultado: ${Math.max(...lin.map(l=>l[0]))} pontos.`;
+}
+$('#tm-chk').addEventListener('click',conferirTeimo);
+$('#tm-cnum').addEventListener('keydown',e=>{if(e.key==='Enter')conferirTeimo()});
 
 /* Atualização automática: confere o último sorteio a cada 5 minutos e ao voltar para o app. */
 let ultimaAuto=0;
