@@ -1,6 +1,6 @@
 # Estratégia e Sorte
 
-Aplicativo web instalável (PWA) para Mega Sena e LotoFácil: análise dos 10 últimos sorteios, gerador de jogos e conferência.
+Aplicativo web instalável (PWA) para Mega Sena e LotoFácil: análise dos 15 últimos sorteios, gerador de jogos, dezenas teimosinhas e conferência.
 
 - `index.html`: tela de login
 - `app.html`: simulador (protegido por login)

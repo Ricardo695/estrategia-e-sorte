@@ -7,14 +7,15 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.3.0",
+  versao: "1.4.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "LotoFácil: novo Fechamento com garantia matemática de 14 pontos (ou 13) quando as 15 sorteadas estão entre as suas 16 a 19 dezenas.",
-    "O fechamento mostra a quantidade de jogos, o custo total e como ele teria se saído nos últimos concursos.",
-    "Os jogos do fechamento vão direto para Gerar jogos e para a Conferência."
+    "A análise agora usa os 15 últimos concursos (antes eram 10).",
+    "Novo botão Gerar jogo nas listas Menos saíram, Mais repetiram e Podem sair: a aposta vai para Gerar jogos e para a Conferência.",
+    "Nova área Dezenas teimosinhas: um jogo com as dezenas que mais saíram e, em GERAR JOGOS, 50 jogos teimosinhos extras.",
+    "O Fechamento LotoFácil foi retirado."
   ],
 
   /* Preço oficial da aposta simples (Caixa). Atualize se a Caixa reajustar. */
