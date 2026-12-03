@@ -233,7 +233,7 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
       <div class="box"><h3>Números que menos saíram</h3><div class="chips" id="s-menos"></div><div class="lj"><button class="btn ghost" data-lista="menos">Gerar jogo</button><div class="lj-out" id="lj-menos"></div></div></div>
       <div class="box"><h3>Números que mais repetiram</h3><div class="chips" id="s-rep"></div><div class="lj"><button class="btn ghost" data-lista="rept">Gerar jogo</button><div class="lj-out" id="lj-rept"></div></div></div>
       <div class="box"><h3>Números que podem sair</h3><div class="chips" id="s-pode"></div><div class="lj"><button class="btn ghost" data-lista="pode">Gerar jogo</button><div class="lj-out" id="lj-pode"></div></div></div>
-      <div class="box mp"><h3>Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Montar com os dois quadros</button></div></div>
+      <div class="box mp"><h3>Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Gerar jogo</button></div></div>
     </div>
     <div class="gen" role="group" aria-label="Jogos de Menos saíram + Podem sair">
       <label class="qtd">Quantos jogos<input type="number" id="an-qtd" min="1" max="180" value="10" inputmode="numeric"><small>de 1 a 180</small></label>
@@ -254,7 +254,7 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
       <div class="status" id="an-csum"></div>
       <div class="conf" id="an-ctab"></div>
     </div>
-    <p class="note">“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>Gerar jogo</b> monta uma aposta com os números do quadro (quando o quadro tem menos números que o jogo, a análise completa e esses aparecem em cinza). Depois de gerar nos quadros <b>Menos saíram</b> e <b>Podem sair</b>, o quadro <b>Menos saíram + Podem sair</b> monta um jogo só com as dezenas desses dois quadros, e <b>GERAR JOGOS</b> cria de 1 a 180 jogos com essas mesmas dezenas, sem repetir nenhum.</p>
+    <p class="note">“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. O botão de cada quadro gera as dezenas daquele quadro (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). No quadro <b>Menos saíram + Podem sair</b>, <b>Gerar jogo</b> monta um jogo só com dezenas desses dois quadros; depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGOS</b>: nenhum jogo se repete.</p>
     <details><summary>Ver os concursos analisados</summary><div class="scroll" id="s-tab"></div></details>
   </section>
 
@@ -928,7 +928,7 @@ document.querySelectorAll('[data-lista]').forEach(b=>b.addEventListener('click',
   if(!state.st)return;const g=state.g,k=b.dataset.lista,lista=state.st[k];
   if(!lista||!lista.length){$('#lj-'+k).innerHTML='<p class="note">Este quadro está vazio nos concursos analisados.</p>';return}
   state.lj[g][k]=montarDe(g,lista);
-  if((k==='menos'||k==='pode')&&state.lj[g].menos&&state.lj[g].pode)state.mp[g]=montarMP(g);
+  if(g==='mega'&&(k==='menos'||k==='pode')&&state.lj[g].menos&&state.lj[g].pode)state.mp[g]=montarMP(g);
   salvarAnalise(g);renderListas();renderAnalise();
 }));
 
@@ -1081,17 +1081,19 @@ function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-
 function renderAnalise(){
   const g=state.g,c=CFG[g];if(!state.st)return;
   const base=state.mp[g],pool=poolMP(g),lj=state.lj[g];
+  document.querySelectorAll('[data-lista]').forEach(b=>{if(b.textContent!=='GERANDO…')b.textContent=g==='loto'?'GERAR DEZENAS':'Gerar jogo'});
   $('#mp-info').textContent=base?`Jogo montado só com dezenas dos quadros Menos saíram (${base.filter(v=>state.st.menos.includes(v)).length}) e Podem sair (${base.filter(v=>!state.st.menos.includes(v)).length}). Força estatística ${forca(g,base)}/100.`
+    :g==='loto'?`Toque em Gerar jogo para montar um jogo de ${c.pick} dezenas só com dezenas dos quadros Números que menos saíram e Números que podem sair.`
     :`Toque em Gerar jogo nos quadros Números que menos saíram${lj.menos?' ✔':''} e Números que podem sair${lj.pode?' ✔':''}: as ${c.pick} dezenas aparecem aqui.`;
   $('#mp-base').innerHTML=base?base.map(v=>ball(v,'sm')).join(''):'';
   const jogos=state.an[g];
   $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo Menos saíram + Podem sair. Em cinza: outras dezenas dos dois quadros.</p>':'')
-    :`<p class="empty">Monte o jogo Menos saíram + Podem sair, escolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGOS.</p>`;
+    :`<p class="empty">${base?'':'Toque em Gerar jogo no quadro Menos saíram + Podem sair. Depois '}${base?'E':'e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGOS.</p>`;
   renderAnTotal();
 }
 $('#mp-make').addEventListener('click',()=>{
   if(!state.st)return;const g=state.g;
-  for(const k of ['menos','pode'])if(state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k]);
+  if(g==='mega')for(const k of ['menos','pode'])if(state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k]);
   state.mp[g]=montarMP(g);salvarAnalise(g);renderListas();renderAnalise();
 });
 $('#an-qtd').addEventListener('change',e=>qtdDe(e.target,AN_MAX));
