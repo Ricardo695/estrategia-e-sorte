@@ -7,13 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.7.1",
+  versao: "1.7.2",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "LotoFácil: nos quadros Menos saíram, Mais repetiram e Podem sair, o botão agora se chama GERAR DEZENAS.",
-    "LotoFácil: no quadro Menos saíram + Podem sair, toque em Gerar jogo para montar um jogo de 15 dezenas, escolha quantos jogos quer e toque em GERAR JOGOS."
+    "LotoFácil: GERAR DEZENAS agora troca as dezenas a cada toque nos três quadros (Menos saíram, Mais repetiram e Podem sair).",
+    "LotoFácil: novo quadro Os três quadros juntos. GERAR JOGOS junta os três quadros num jogo de 15 dezenas; depois escolha a quantidade e toque em GERAR JOGO."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem

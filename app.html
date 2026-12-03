@@ -233,7 +233,7 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
       <div class="box"><h3>Números que menos saíram</h3><div class="chips" id="s-menos"></div><div class="lj"><button class="btn ghost" data-lista="menos">Gerar jogo</button><div class="lj-out" id="lj-menos"></div></div></div>
       <div class="box"><h3>Números que mais repetiram</h3><div class="chips" id="s-rep"></div><div class="lj"><button class="btn ghost" data-lista="rept">Gerar jogo</button><div class="lj-out" id="lj-rept"></div></div></div>
       <div class="box"><h3>Números que podem sair</h3><div class="chips" id="s-pode"></div><div class="lj"><button class="btn ghost" data-lista="pode">Gerar jogo</button><div class="lj-out" id="lj-pode"></div></div></div>
-      <div class="box mp"><h3>Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Gerar jogo</button></div></div>
+      <div class="box mp"><h3 id="mp-h">Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Gerar jogo</button></div></div>
     </div>
     <div class="gen" role="group" aria-label="Jogos de Menos saíram + Podem sair">
       <label class="qtd">Quantos jogos<input type="number" id="an-qtd" min="1" max="180" value="10" inputmode="numeric"><small>de 1 a 180</small></label>
@@ -907,7 +907,18 @@ async function portao(){
 /* ===== Jogos montados a partir das listas da análise ===== */
 function montarDe(g,lista){
   const c=CFG[g],s=state.st,pool=[...new Set(lista)];
-  if(pool.length<=c.pick)return g==='loto'?lfSugerir(pool):profundo(g,pool);
+  if(pool.length===c.pick)return pool.sort(num);
+  if(pool.length<c.pick){
+    const nt=notas(g),resto=range(1,c.max).filter(v=>!pool.includes(v)),seen=new Set(),best=[],ult=state.lj[g]&&Object.values(state.lj[g]).map(j=>j&&j.join());
+    for(let t=0;t<3000;t++){
+      const j=[...pool,...wperm(resto,v=>.25+nt[v]).slice(0,c.pick-pool.length)].sort(num),k=j.join();
+      if(seen.has(k))continue;seen.add(k);
+      const sc=ajuste(g,j)+.35*j.reduce((a,v)=>a+nt[v],0)/c.pick;
+      if(best.length<12||sc>best[best.length-1][0]){best.push([sc,j]);best.sort((a,b)=>b[0]-a[0]);if(best.length>12)best.pop()}
+    }
+    const op=best.filter(b=>!(ult||[]).includes(b[1].join()));const lista=op.length?op:best;
+    return lista[Math.floor(Math.random()*Math.min(lista.length,6))][1];
+  }
   const seen=new Set(),best=[];
   for(let t=0;t<4000;t++){
     const j=wperm(pool,v=>.3+s.sc[v]).slice(0,c.pick).sort(num),k=j.join();
@@ -1047,17 +1058,27 @@ const AN_MAX=180;
  const jg=ls.get('es-jogos');if(jg)for(const g of ['mega','loto'])if(Array.isArray(jg[g]))state.games[g]=jg[g]}
 function salvarAnalise(g){const a=ls.get('es-an')||{};a[g]={n:state.cur?state.cur.n:0,base:state.mp[g],jogos:state.an[g],lj:state.lj[g]};ls.set('es-an',a)}
 function salvarJogos(g){const a=ls.get('es-jogos')||{};a[g]=state.games[g];ls.set('es-jogos',a)}
-function poolMP(g){return[...new Set([...state.st.menos,...state.st.pode])].sort(num)}
+function poolMP(g){return[...new Set(g==='loto'?[...state.st.menos,...state.st.rept,...state.st.pode]:[...state.st.menos,...state.st.pode])].sort(num)}
 /* nota 0..1 de cada dezena pela análise (LotoFácil: modelo calibrado; Mega: frequência + atraso) */
 function notas(g){const q=g==='loto'?lfAtual().q:state.st.sc,v=range(1,CFG[g].max).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v),o=Array(CFG[g].max+1).fill(0);for(let n=1;n<=CFG[g].max;n++)o[n]=(q[n]-lo)/Math.max(1e-9,hi-lo);return o}
 /* cerca de metade das dezenas vem de Menos saíram e o resto de Podem sair */
+/* LotoFácil: Menos saíram + Mais repetiram + Podem sair (cerca de 5 de cada).
+   Mega Sena (por enquanto): Menos saíram + Podem sair. */
+function gruposMP(g){const m=state.st.menos;
+  if(g==='loto'){const r=state.st.rept.filter(v=>!m.includes(v)),pd=state.st.pode.filter(v=>!m.includes(v)&&!r.includes(v));return[m,r,pd].filter(x=>x.length)}
+  return[m,state.st.pode.filter(v=>!m.includes(v))].filter(x=>x.length)}
+function cotas(g){const k=CFG[g].pick,G=gruposMP(g),q=G.map(()=>0);let falta=k,i=0,giro=0;
+  while(falta>0&&giro<1000){if(q[i]<G[i].length){q[i]++;falta--}i=(i+1)%G.length;giro++}return{G,q}}
+function sorteia3(g,nt,use){const{G,q}=cotas(g),wf=v=>(.4+nt[v])/(1+.3*use[v]),qq=[...q];
+  if(G.length>1&&Math.random()<.5){const a=Math.floor(Math.random()*G.length),b=(a+1+Math.floor(Math.random()*(G.length-1)))%G.length;if(qq[a]>1&&qq[b]<G[b].length){qq[a]--;qq[b]++}}
+  return G.flatMap((gr,i)=>wperm(gr,wf).slice(0,qq[i])).sort(num)}
 function partesMP(g){const k=CFG[g].pick,m=state.st.menos,pd=state.st.pode.filter(v=>!m.includes(v));
   let a=Math.min(m.length,Math.floor(k/2));if(k-a>pd.length)a=Math.min(m.length,k-pd.length);return{m,pd,a}}
 function sorteiaMP(g,nt,use){const k=CFG[g].pick,{m,pd,a}=partesMP(g),wf=v=>(.4+nt[v])/(1+.3*use[v]);
   let na=a+(Math.random()<.5?0:Math.random()<.5?-1:1);na=Math.min(m.length,Math.max(k-pd.length,Math.max(1,na)));
   return[...wperm(m,wf).slice(0,na),...wperm(pd,wf).slice(0,k-na)].sort(num)}
 function montarMP(g){const c=CFG[g],nt=notas(g),use=Array(c.max+1).fill(0);let best=null,bs=-1;
-  for(let t=0;t<3000;t++){const j=sorteiaMP(g,nt,use);if(j.length!==c.pick)continue;const sc=ajuste(g,j)+.25*j.reduce((x,v)=>x+nt[v],0)/c.pick;if(sc>bs){bs=sc;best=j}}
+  for(let t=0;t<3000;t++){const j=g==='loto'?sorteia3(g,nt,use):sorteiaMP(g,nt,use);if(j.length!==c.pick)continue;const sc=ajuste(g,j)+.25*j.reduce((x,v)=>x+nt[v],0)/c.pick;if(sc>bs){bs=sc;best=j}}
   return best||montarDe(g,poolMP(g))}
 function genDoPool(g,pool,qtd,evitar){
   const c=CFG[g],nt=notas(g),out=[],sets=[],use=Array(c.max+1).fill(0),keys=new Set((evitar||[]).map(j=>[...j].sort(num).join()));
@@ -1065,7 +1086,7 @@ function genDoPool(g,pool,qtd,evitar){
   for(let k=0;k<qtd;k++){
     let best=null,bp=Infinity;
     for(let a=0;a<tent&&bp>0;a++){
-      const j=sorteiaMP(g,nt,use),key=j.join();if(j.length!==c.pick)continue;
+      const j=g==='loto'?sorteia3(g,nt,use):sorteiaMP(g,nt,use),key=j.join();if(j.length!==c.pick)continue;
       if(keys.has(key))continue;
       let pen=3*(1-ajuste(g,j))+.6*(1-j.reduce((x,v)=>x+nt[v],0)/c.pick);
       for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim)pen+=1.5*(ov-lim)}
@@ -1077,18 +1098,22 @@ function genDoPool(g,pool,qtd,evitar){
   }
   return out;
 }
+function rotAnGo(){return state.g==='loto'?'GERAR JOGO':'GERAR JOGOS'}
 function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-tot').innerHTML=n?`Total de ${n} jogo${n>1?'s':''}<b>${brl(p*n)}</b>`:`Valor de 1 jogo<b>${brl(p)}</b>`}
 function renderAnalise(){
   const g=state.g,c=CFG[g];if(!state.st)return;
   const base=state.mp[g],pool=poolMP(g),lj=state.lj[g];
   document.querySelectorAll('[data-lista]').forEach(b=>{if(b.textContent!=='GERANDO…')b.textContent=g==='loto'?'GERAR DEZENAS':'Gerar jogo'});
-  $('#mp-info').textContent=base?`Jogo montado só com dezenas dos quadros Menos saíram (${base.filter(v=>state.st.menos.includes(v)).length}) e Podem sair (${base.filter(v=>!state.st.menos.includes(v)).length}). Força estatística ${forca(g,base)}/100.`
-    :g==='loto'?`Toque em Gerar jogo para montar um jogo de ${c.pick} dezenas só com dezenas dos quadros Números que menos saíram e Números que podem sair.`
+  $('#mp-h').textContent=g==='loto'?'Os três quadros juntos':'Menos saíram + Podem sair';
+  $('#mp-make').textContent=g==='loto'?'GERAR JOGOS':'Gerar jogo';
+  if(!$('#an-go').disabled)$('#an-go').textContent=rotAnGo();
+  $('#mp-info').textContent=base?(g==='loto'?(()=>{const[m,r,pd]=[state.st.menos,state.st.rept.filter(v=>!state.st.menos.includes(v)),null];const nm=base.filter(v=>m.includes(v)).length,nr=base.filter(v=>r.includes(v)).length;return `Jogo de ${c.pick} dezenas dos três quadros: ${nm} de Menos saíram, ${nr} de Mais repetiram e ${c.pick-nm-nr} de Podem sair. Força estatística ${forca(g,base)}/100.`})():`Jogo montado só com dezenas dos quadros Menos saíram (${base.filter(v=>state.st.menos.includes(v)).length}) e Podem sair (${base.filter(v=>!state.st.menos.includes(v)).length}). Força estatística ${forca(g,base)}/100.`)
+    :g==='loto'?`Toque em GERAR JOGOS para juntar os três quadros (Menos saíram, Mais repetiram e Podem sair) num jogo de ${c.pick} dezenas. Depois escolha quantos jogos quer e toque em GERAR JOGO.`
     :`Toque em Gerar jogo nos quadros Números que menos saíram${lj.menos?' ✔':''} e Números que podem sair${lj.pode?' ✔':''}: as ${c.pick} dezenas aparecem aqui.`;
   $('#mp-base').innerHTML=base?base.map(v=>ball(v,'sm')).join(''):'';
   const jogos=state.an[g];
-  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo Menos saíram + Podem sair. Em cinza: outras dezenas dos dois quadros.</p>':'')
-    :`<p class="empty">${base?'':'Toque em Gerar jogo no quadro Menos saíram + Podem sair. Depois '}${base?'E':'e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGOS.</p>`;
+  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo do quadro. Em cinza: outras dezenas dos dois quadros.</p>':'')
+    :`<p class="empty">${base?'':(g==='loto'?'Toque em GERAR JOGOS no quadro Os três quadros juntos. Depois ':'Toque em Gerar jogo no quadro Menos saíram + Podem sair. Depois ')}${base?'E':'e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em ${rotAnGo()}.</p>`;
   renderAnTotal();
 }
 $('#mp-make').addEventListener('click',()=>{
@@ -1103,7 +1128,7 @@ $('#an-go').addEventListener('click',()=>{
   $('#an-go').disabled=true;$('#an-go').textContent='GERANDO…';
   setTimeout(()=>{
     const jogos=genDoPool(g,poolMP(g),q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
-    $('#an-go').disabled=false;$('#an-go').textContent='GERAR JOGOS';
+    $('#an-go').disabled=false;$('#an-go').textContent=rotAnGo();
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
     $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com estas dezenas).`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
     renderAnalise();preencherConcursos(true);conferirAnalise();
@@ -1112,10 +1137,10 @@ $('#an-go').addEventListener('click',()=>{
 $('#an-clear').addEventListener('click',()=>{const g=state.g;state.an[g]=[];salvarAnalise(g);$('#an-msg').textContent='Jogos apagados.';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise()});
 $('#an-copy').addEventListener('click',async()=>{
   const g=state.g,lines=[];
-  if(state.mp[g])lines.push('Menos saíram + Podem sair: '+state.mp[g].map(pad).join(' '));
+  if(state.mp[g])lines.push((g==='loto'?'Jogo dos três quadros: ':'Menos saíram + Podem sair: ')+state.mp[g].map(pad).join(' '));
   state.an[g].forEach((j,i)=>lines.push(`Jogo ${i+1}: `+j.map(pad).join(' ')));
   if(!lines.length)return;
-  const txt=`${CFG[g].name} — Menos saíram + Podem sair — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
+  const txt=`${CFG[g].name} — ${g==='loto'?'Os três quadros juntos':'Menos saíram + Podem sair'} — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
   try{await navigator.clipboard.writeText(txt);$('#an-copy').textContent='Copiado!'}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('#an-copy').textContent='Copiado!'}catch(_){$('#an-copy').textContent='Não foi possível copiar'}t.remove()}
   setTimeout(()=>$('#an-copy').textContent='Copiar jogos',1800);
 });
@@ -1124,7 +1149,7 @@ async function conferirAnalise(){
   if(!(n>0)){sum.className='status warn';sum.textContent='Digite o número do concurso.';return}
   const rows=[];
   for(const k in LISTAS){const j=state.lj[g][k];if(j)rows.push(['Quadro '+LISTAS[k].toLowerCase(),j])}
-  if(state.mp[g])rows.push(['Menos saíram + Podem sair',state.mp[g]]);
+  if(state.mp[g])rows.push([g==='loto'?'Jogo dos três quadros':'Menos saíram + Podem sair',state.mp[g]]);
   state.an[g].forEach((j,i)=>rows.push(['Jogo '+(i+1),j]));
   if(!rows.length){sum.className='status warn';sum.textContent='Gere jogos neste quadro para conferir.';$('#an-ctab').innerHTML='';return}
   sum.className='status';sum.textContent='Buscando concurso '+n+'…';
