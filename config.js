@@ -7,15 +7,16 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.5.0",
+  versao: "1.6.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "Valor de 1 jogo: vem automático e agora você pode digitar outro valor (fica salvo no seu aparelho). Para voltar ao automático, toque em Usar valor automático.",
-    "Dezenas teimosinhas: você pode trocar dezenas do jogo teimosinho antes de gerar.",
-    "Escolha quantos teimosinhos quer gerar, de 1 a 180.",
-    "Nova conferência só dos teimosinhos, separada da conferência de Gerar jogos. Os teimosinhos ficam salvos para conferir depois do sorteio."
+    "Novo quadro Menos saíram + Podem sair: junta as dezenas desses dois quadros, gera de 1 a 180 jogos sem repetir e tem conferência própria.",
+    "Gerar jogos: agora você escolhe de 1 a 80 jogos, montados a partir do Meu jogo (seus números, Sugestão ou Mistura). Novo botão Limpar jogos.",
+    "Dezenas teimosinhas: novo botão Limpar jogos teimosinhos.",
+    "Conferências já vêm com o último concurso e a data do sorteio, e o quadro de pontos (15, 14, 13, 12 e 11) fica fixo enquanto você rola os jogos.",
+    "Os jogos gerados ficam salvos no aparelho para conferir depois do sorteio."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
