@@ -7,13 +7,15 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.8.0",
+  versao: "2.0.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "LotoFácil: novo FECHAMENTO com garantia de 13 ou 14 pontos (16 a 20 dezenas), montado com as dezenas sorteadas nos três quadros.",
-    "O fechamento mostra a garantia, o custo e a chance real de 13 e 14 pontos, comparada com a mesma quantidade de jogos comuns."
+    "Versão 2.0: Mega Sena e LotoFácil agora funcionam do mesmo jeito no painel dos quadros: GERAR DEZENAS (sorteio), Os três quadros juntos e GERAR JOGO.",
+    "Novo FECHAMENTO também na Mega Sena, com garantia de quadra ou quina, mostrando a chance real.",
+    "Nova logomarca RCMsistemas.",
+    "Todos os botões foram revisados e testados nas duas loterias."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
@@ -39,11 +41,11 @@ window.ES_CONFIG = {
      O QR Code (pix-qr.svg) e o "copia e cola" abaixo são gerados juntos:
      se mudar o preço ou a chave, peça para gerar de novo os dois. */
   venda: {
-    preco: 0,
-    descricao: "Acesso ao aplicativo Estratégia e Sorte (Mega Sena e LotoFácil)",
+    preco: 49.90,
+    descricao: "Acesso por 1 ano ao aplicativo Estratégia e Sorte (Mega Sena e LotoFácil), com todas as atualizações.",
     chavePix: "63.851.268/0001-57",
     tipoChave: "CNPJ",
-    pixCopiaECola: "00020126360014br.gov.bcb.pix0114638512680001575204000053039865802BR5918ESTRATEGIA E SORTE6005BELEM62070503***63049D64"
+    pixCopiaECola: "00020126360014br.gov.bcb.pix011463851268000157520400005303986540549.905802BR5918ESTRATEGIA E SORTE6005BELEM62070503***6304D0A8"
   },
 
   /* Endereço do seu repositório (usado no painel de administração). */

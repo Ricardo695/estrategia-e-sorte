@@ -164,6 +164,10 @@ body.locked>header,body.locked>main,body.locked>footer{display:none}
 footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30px}
 .rcm{display:inline-flex;align-items:baseline;background:#fff;color:var(--acc2);border-radius:10px;padding:6px 12px;font:600 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .rcm b{font-weight:800;color:var(--red)}
+.rcm img{height:34px;width:auto;display:block}
+.rcm{padding:4px 10px;align-items:center}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:url(rcm-marca.svg) center 55%/min(62vmin,520px) no-repeat;opacity:.045}
+@media print{body::after{opacity:.08}}
 .slot.ia{border-color:var(--acc);color:#fff;background:var(--acc)}
 .slot.f{background:transparent}
 .perfil{margin-top:14px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -248,12 +252,12 @@ footer.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 18px 30
       <button class="btn ghost" id="an-clear" style="margin-left:auto">Limpar jogos</button>
       <button class="btn ghost" id="an-copy">Copiar jogos</button>
     </div>
-    <div class="fbox" id="fe-box" hidden>
+    <div class="fbox" id="fe-box">
       <h3>FECHAMENTO</h3>
-      <p class="note">Usa as 15 dezenas de <b>Os três quadros juntos</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as 15 dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz os pontos garantidos. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.</p>
+      <p class="note" id="fe-lead"></p>
       <div class="row">
-        <label>Dezenas<select id="fe-n"><option value="16">16 dezenas</option><option value="17">17 dezenas</option><option value="18" selected>18 dezenas</option><option value="19">19 dezenas</option><option value="20">20 dezenas</option></select></label>
-        <label>Garantia<select id="fe-t"><option value="14" selected>14 pontos</option><option value="13">13 pontos</option></select></label>
+        <label>Dezenas<select id="fe-n"></select></label>
+        <label>Garantia<select id="fe-t"></select></label>
         <button class="btn" id="fe-go">GERAR FECHAMENTO</button>
       </div>
       <p class="note" id="fe-prev"></p>
@@ -914,7 +918,7 @@ async function portao(){
   if(!r.ok){location.replace('index.html'+(r.motivo&&r.motivo!=='sem-sessao'?'?motivo='+r.motivo:''));return false}
   ultimaVerif=Date.now();
   const marca=(window.ES_CONFIG&&window.ES_CONFIG.marca)||'RCMsistemas',mm=/^(RCM)(.*)$/.exec(marca);
-  $('#u-name').innerHTML='';if(mm){const b=document.createElement('b');b.textContent=mm[1];$('#u-name').append(b,mm[2])}else $('#u-name').textContent=marca;
+  $('#u-name').innerHTML='';const lg=document.createElement('img');lg.src='rcm-logo.svg';lg.alt=marca;lg.onerror=()=>{$('#u-name').innerHTML='';if(mm){const b=document.createElement('b');b.textContent=mm[1];$('#u-name').append(b,mm[2])}else $('#u-name').textContent=marca};$('#u-name').append(lg);
   $('#u-name').title=r.usuario.email;
   $('#b-admin').hidden=$('#admin').hidden=!r.usuario.admin;
   return true;
@@ -952,7 +956,6 @@ document.querySelectorAll('[data-lista]').forEach(b=>b.addEventListener('click',
   if(!state.st)return;const g=state.g,k=b.dataset.lista,lista=state.st[k];
   if(!lista||!lista.length){$('#lj-'+k).innerHTML='<p class="note">Este quadro está vazio nos concursos analisados.</p>';return}
   state.lj[g][k]=montarDe(g,lista,state.lj[g][k]);
-  if(g==='mega'&&(k==='menos'||k==='pode')&&state.lj[g].menos&&state.lj[g].pode)state.mp[g]=montarMP(g);
   salvarAnalise(g);renderListas();renderAnalise();
 }));
 
@@ -1064,15 +1067,16 @@ async function conferirTeimo(){
 $('#tm-chk').addEventListener('click',conferirTeimo);
 $('#tm-cnum').addEventListener('keydown',e=>{if(e.key==='Enter')conferirTeimo()});
 
-/* ===== Quadro "Menos saíram + Podem sair" =====
-   Usa só as dezenas dos quadros Menos saíram e Podem sair. */
+/* ===== Painel 1: Os três quadros juntos (Mega Sena e LotoFácil) =====
+   GERAR DEZENAS sorteia dezenas em cada quadro; GERAR JOGO soma os três
+   sorteios num jogo; a quantidade escolhida gera jogos só com essas dezenas. */
 const AN_MAX=180;
 {const a=ls.get('es-an');if(a)for(const g of ['mega','loto'])if(a[g]){state.an[g]=a[g].jogos||[];state.mp[g]=a[g].base||null;state.lj[g]=a[g].lj||{}}
  const jg=ls.get('es-jogos');if(jg)for(const g of ['mega','loto'])if(Array.isArray(jg[g]))state.games[g]=jg[g]}
 function salvarAnalise(g){const a=ls.get('es-an')||{};a[g]={n:state.cur?state.cur.n:0,base:state.mp[g],jogos:state.an[g],lj:state.lj[g]};ls.set('es-an',a)}
 function salvarJogos(g){const a=ls.get('es-jogos')||{};a[g]=state.games[g];ls.set('es-jogos',a)}
-/* LotoFácil: junta (soma) as dezenas sorteadas nos três quadros.
-   Dezena que saiu em mais quadros tem prioridade. */
+/* nota 0..1 de cada dezena pela análise (LotoFácil: modelo calibrado; Mega: frequência + atraso) */
+function notas(g){const q=g==='loto'?lfAtual().q:state.st.sc,v=range(1,CFG[g].max).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v),o=Array(CFG[g].max+1).fill(0);for(let n=1;n<=CFG[g].max;n++)o[n]=(q[n]-lo)/Math.max(1e-9,hi-lo);return o}
 function garantirTres(g){for(const k of ['menos','rept','pode'])if(!state.lj[g][k]&&state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k])}
 function somaTres(g){const cnt=Array(CFG[g].max+1).fill(0);for(const k of ['menos','rept','pode']){const j=state.lj[g][k];if(j)j.forEach(v=>cnt[v]++)}
   return{cnt,pool:range(1,CFG[g].max).filter(v=>cnt[v])}}
@@ -1080,38 +1084,16 @@ function jogoSoma(g){const{cnt,pool}=somaTres(g),nt=notas(g),k=CFG[g].pick;
   if(pool.length<=k){const falta=range(1,CFG[g].max).filter(v=>!cnt[v]).sort((a,b)=>nt[b]-nt[a]);return[...pool,...falta].slice(0,k).sort(num)}
   const r=Object.fromEntries(pool.map(v=>[v,Math.random()]));
   return pool.sort((a,b)=>cnt[b]-cnt[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,k).sort(num)}
-function sorteiaSoma(g,nt,use){const{cnt,pool}=somaTres(g),k=CFG[g].pick;
+function sorteiaSoma(g,nt,use,pool,cnt){const k=CFG[g].pick;
   return wperm(pool,v=>(cnt[v]*cnt[v]+.4+nt[v])/(1+.3*use[v])).slice(0,k).sort(num)}
-function poolMP(g){return[...new Set(g==='loto'?[...state.st.menos,...state.st.rept,...state.st.pode]:[...state.st.menos,...state.st.pode])].sort(num)}
-/* nota 0..1 de cada dezena pela análise (LotoFácil: modelo calibrado; Mega: frequência + atraso) */
-function notas(g){const q=g==='loto'?lfAtual().q:state.st.sc,v=range(1,CFG[g].max).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v),o=Array(CFG[g].max+1).fill(0);for(let n=1;n<=CFG[g].max;n++)o[n]=(q[n]-lo)/Math.max(1e-9,hi-lo);return o}
-/* cerca de metade das dezenas vem de Menos saíram e o resto de Podem sair */
-/* LotoFácil: Menos saíram + Mais repetiram + Podem sair (cerca de 5 de cada).
-   Mega Sena (por enquanto): Menos saíram + Podem sair. */
-function gruposMP(g){const m=state.st.menos;
-  if(g==='loto'){const r=state.st.rept.filter(v=>!m.includes(v)),pd=state.st.pode.filter(v=>!m.includes(v)&&!r.includes(v));return[m,r,pd].filter(x=>x.length)}
-  return[m,state.st.pode.filter(v=>!m.includes(v))].filter(x=>x.length)}
-function cotas(g){const k=CFG[g].pick,G=gruposMP(g),q=G.map(()=>0);let falta=k,i=0,giro=0;
-  while(falta>0&&giro<1000){if(q[i]<G[i].length){q[i]++;falta--}i=(i+1)%G.length;giro++}return{G,q}}
-function sorteia3(g,nt,use){const{G,q}=cotas(g),wf=v=>(.4+nt[v])/(1+.3*use[v]),qq=[...q];
-  if(G.length>1&&Math.random()<.5){const a=Math.floor(Math.random()*G.length),b=(a+1+Math.floor(Math.random()*(G.length-1)))%G.length;if(qq[a]>1&&qq[b]<G[b].length){qq[a]--;qq[b]++}}
-  return G.flatMap((gr,i)=>wperm(gr,wf).slice(0,qq[i])).sort(num)}
-function partesMP(g){const k=CFG[g].pick,m=state.st.menos,pd=state.st.pode.filter(v=>!m.includes(v));
-  let a=Math.min(m.length,Math.floor(k/2));if(k-a>pd.length)a=Math.min(m.length,k-pd.length);return{m,pd,a}}
-function sorteiaMP(g,nt,use){const k=CFG[g].pick,{m,pd,a}=partesMP(g),wf=v=>(.4+nt[v])/(1+.3*use[v]);
-  let na=a+(Math.random()<.5?0:Math.random()<.5?-1:1);na=Math.min(m.length,Math.max(k-pd.length,Math.max(1,na)));
-  return[...wperm(m,wf).slice(0,na),...wperm(pd,wf).slice(0,k-na)].sort(num)}
-function montarMP(g){const c=CFG[g],nt=notas(g),use=Array(c.max+1).fill(0);let best=null,bs=-1;
-  for(let t=0;t<3000;t++){const j=g==='loto'?sorteia3(g,nt,use):sorteiaMP(g,nt,use);if(j.length!==c.pick)continue;const sc=ajuste(g,j)+.25*j.reduce((x,v)=>x+nt[v],0)/c.pick;if(sc>bs){bs=sc;best=j}}
-  return best||montarDe(g,poolMP(g))}
-function genDoPool(g,pool,qtd,evitar){
-  if(g==='loto')pool=somaTres(g).pool;
-  const c=CFG[g],nt=notas(g),out=[],sets=[],use=Array(c.max+1).fill(0),keys=new Set((evitar||[]).map(j=>[...j].sort(num).join()));
-  const lim=g==='loto'?Math.max(12,c.pick-Math.floor((pool.length-c.pick)/2)):3,tent=qtd>60?150:400;
+function genDoPool(g,qtd,evitar){
+  const c=CFG[g],nt=notas(g),{cnt,pool}=somaTres(g),out=[],sets=[],use=Array(c.max+1).fill(0),keys=new Set((evitar||[]).map(j=>[...j].sort(num).join()));
+  if(pool.length<c.pick)return out;
+  const lim=g==='loto'?Math.max(12,c.pick-Math.floor((pool.length-c.pick)/2)):Math.max(3,c.pick-Math.floor((pool.length-c.pick)/2)),tent=qtd>60?150:400;
   for(let k=0;k<qtd;k++){
     let best=null,bp=Infinity;
     for(let a=0;a<tent&&bp>0;a++){
-      const j=g==='loto'?sorteiaSoma(g,nt,use):sorteiaMP(g,nt,use),key=j.join();if(j.length!==c.pick)continue;
+      const j=sorteiaSoma(g,nt,use,pool,cnt),key=j.join();
       if(keys.has(key))continue;
       let pen=3*(1-ajuste(g,j))+.6*(1-j.reduce((x,v)=>x+nt[v],0)/c.pick);
       for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim)pen+=1.5*(ov-lim)}
@@ -1123,55 +1105,50 @@ function genDoPool(g,pool,qtd,evitar){
   }
   return out;
 }
-const NOTA_MEGA='“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. O botão de cada quadro gera as dezenas daquele quadro (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). No quadro <b>Menos saíram + Podem sair</b>, <b>Gerar jogo</b> monta um jogo só com dezenas desses dois quadros; depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGOS</b>: nenhum jogo se repete.';
-const NOTA_LOTO='“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos de 15 dezenas, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de 15 (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.';
-function rotAnGo(){return state.g==='loto'?'GERAR JOGO':'GERAR JOGOS'}
+function notaAn(g){const c=CFG[g];return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
+function rotAnGo(){return 'GERAR JOGO'}
 function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-tot').innerHTML=n?`Total de ${n} jogo${n>1?'s':''}<b>${brl(p*n)}</b>`:`Valor de 1 jogo<b>${brl(p)}</b>`}
 function renderAnalise(){
   const g=state.g,c=CFG[g];if(!state.st)return;
-  const base=state.mp[g],pool=poolMP(g),lj=state.lj[g];
-  document.querySelectorAll('[data-lista]').forEach(b=>{if(b.textContent!=='GERANDO…')b.textContent=g==='loto'?'GERAR DEZENAS':'Gerar jogo'});
-  $('#mp-h').textContent=g==='loto'?'Os três quadros juntos':'Menos saíram + Podem sair';
+  const base=state.mp[g],lj=state.lj[g];
+  document.querySelectorAll('[data-lista]').forEach(b=>b.textContent='GERAR DEZENAS');
+  $('#mp-h').textContent='Os três quadros juntos';
   $('#mp-make').textContent='GERAR JOGO';
-  $('#fe-box').hidden=g!=='loto';if(g==='loto'&&typeof fePrevia==='function')fePrevia();
-  $('#cf-h').textContent=g==='loto'?'CONFERIDOR DE JOGOS':'Conferir jogos deste quadro';
-  $('#an-note').innerHTML=g==='loto'?NOTA_LOTO:NOTA_MEGA;
+  $('#cf-h').textContent='CONFERIDOR DE JOGOS';
+  $('#an-note').innerHTML=notaAn(g);
   if(!$('#an-go').disabled)$('#an-go').textContent=rotAnGo();
-  $('#mp-info').textContent=base?(g==='loto'?(()=>{const{cnt}=somaTres(g),n3=base.filter(v=>cnt[v]===3).length,n2=base.filter(v=>cnt[v]===2).length,n1=base.filter(v=>cnt[v]===1).length;return `Jogo de ${c.pick} dezenas somadas dos três sorteios: ${n3} saíram nos 3 quadros, ${n2} em 2 e ${n1} em 1${c.pick-n3-n2-n1?' ('+(c.pick-n3-n2-n1)+' completadas pela análise)':''}. Força estatística ${forca(g,base)}/100.`})():`Jogo montado só com dezenas dos quadros Menos saíram (${base.filter(v=>state.st.menos.includes(v)).length}) e Podem sair (${base.filter(v=>!state.st.menos.includes(v)).length}). Força estatística ${forca(g,base)}/100.`)
-    :g==='loto'?`Toque em GERAR DEZENAS nos três quadros${lj.menos?' (Menos saíram ✔':' (Menos saíram'}${lj.rept?', Mais repetiram ✔':', Mais repetiram'}${lj.pode?', Podem sair ✔)':', Podem sair)'} e depois em GERAR JOGO: as dezenas sorteadas são somadas num jogo de ${c.pick}.`
-    :`Toque em Gerar jogo nos quadros Números que menos saíram${lj.menos?' ✔':''} e Números que podem sair${lj.pode?' ✔':''}: as ${c.pick} dezenas aparecem aqui.`;
+  feMontar();
+  $('#mp-info').textContent=base?(()=>{const{cnt}=somaTres(g),n3=base.filter(v=>cnt[v]===3).length,n2=base.filter(v=>cnt[v]===2).length,n1=base.filter(v=>cnt[v]===1).length,rest=c.pick-n3-n2-n1;return `Jogo de ${c.pick} dezenas somadas dos três sorteios: ${n3} saíram nos 3 quadros, ${n2} em 2 e ${n1} em 1${rest?' ('+rest+' completada'+(rest>1?'s':'')+' pela análise)':''}. Força estatística ${forca(g,base)}/100.`})()
+    :`Toque em GERAR DEZENAS nos três quadros (Menos saíram${lj.menos?' ✔':''}, Mais repetiram${lj.rept?' ✔':''}, Podem sair${lj.pode?' ✔':''}) e depois em GERAR JOGO: as dezenas sorteadas são somadas num jogo de ${c.pick}.`;
   $('#mp-base').innerHTML=base?base.map(v=>ball(v,'sm')).join(''):'';
   const jogos=state.an[g];
-  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo do quadro. Em cinza: outras dezenas dos dois quadros.</p>':'')
-    :`<p class="empty">${base?'':(g==='loto'?'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois ':'Toque em Gerar jogo no quadro Menos saíram + Podem sair. Depois ')}${base?'E':'e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em ${rotAnGo()}.</p>`;
+  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo de Os três quadros juntos. Em cinza: as outras dezenas usadas.</p>':'')
+    :`<p class="empty">${base?'E':'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGO.</p>`;
   renderAnTotal();
 }
 $('#mp-make').addEventListener('click',()=>{
-  if(!state.st)return;const g=state.g;
-  if(g==='mega'){for(const k of ['menos','pode'])if(state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k]);state.mp[g]=montarMP(g)}
-  else{garantirTres(g);state.mp[g]=jogoSoma(g)}salvarAnalise(g);renderListas();renderAnalise();
+  if(!state.st)return;const g=state.g;garantirTres(g);state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();renderAnalise();
 });
 $('#an-qtd').addEventListener('change',e=>qtdDe(e.target,AN_MAX));
 $('#an-go').addEventListener('click',()=>{
   if(!state.st)return;const g=state.g,q=qtdDe($('#an-qtd'),AN_MAX);
-  if(g==='loto'){garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas()}
-  else if(!state.mp[g])state.mp[g]=montarMP(g);
+  garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();
   $('#an-go').disabled=true;$('#an-go').textContent='GERANDO…';
   setTimeout(()=>{
-    const jogos=genDoPool(g,poolMP(g),q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
+    const jogos=genDoPool(g,q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
     $('#an-go').disabled=false;$('#an-go').textContent=rotAnGo();
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
-    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com estas dezenas).`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
+    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com as dezenas sorteadas nos três quadros; toque em GERAR DEZENAS para sortear outras).`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
     renderAnalise();preencherConcursos(true);conferirAnalise();
   },20);
 });
-$('#an-clear').addEventListener('click',()=>{const g=state.g;state.an[g]=[];salvarAnalise(g);$('#an-msg').textContent='Jogos apagados.';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise()});
+$('#an-clear').addEventListener('click',()=>{const g=state.g;state.an[g]=[];salvarAnalise(g);$('#an-msg').textContent='Jogos apagados.';$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise()});
 $('#an-copy').addEventListener('click',async()=>{
   const g=state.g,lines=[];
-  if(state.mp[g])lines.push((g==='loto'?'Jogo dos três quadros: ':'Menos saíram + Podem sair: ')+state.mp[g].map(pad).join(' '));
+  if(state.mp[g])lines.push('Os três quadros juntos: '+state.mp[g].map(pad).join(' '));
   state.an[g].forEach((j,i)=>lines.push(`Jogo ${i+1}: `+j.map(pad).join(' ')));
   if(!lines.length)return;
-  const txt=`${CFG[g].name} — ${g==='loto'?'Os três quadros juntos':'Menos saíram + Podem sair'} — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
+  const txt=`${CFG[g].name} — Os três quadros juntos — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
   try{await navigator.clipboard.writeText(txt);$('#an-copy').textContent='Copiado!'}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('#an-copy').textContent='Copiado!'}catch(_){$('#an-copy').textContent='Não foi possível copiar'}t.remove()}
   setTimeout(()=>$('#an-copy').textContent='Copiar jogos',1800);
 });
@@ -1184,9 +1161,9 @@ async function conferirAnalise0(){
   if(!(n>0)){sum.className='status warn';sum.textContent='Digite o número do concurso.';return}
   const rows=[];
   for(const k in LISTAS){const j=state.lj[g][k];if(j)rows.push(['Quadro '+LISTAS[k].toLowerCase(),j])}
-  if(state.mp[g])rows.push([g==='loto'?'Os três quadros juntos':'Menos saíram + Podem sair',state.mp[g]]);
+  if(state.mp[g])rows.push(['Os três quadros juntos',state.mp[g]]);
   state.an[g].forEach((j,i)=>rows.push(['Jogo '+(i+1),j]));
-  if(!rows.length){sum.className='status warn';sum.textContent='Gere jogos neste quadro para conferir.';$('#an-ctab').innerHTML='';return}
+  if(!rows.length){sum.className='status warn';sum.textContent='Gere jogos neste painel para conferir.';$('#an-ctab').innerHTML='';return}
   sum.className='status';sum.textContent='Buscando concurso '+n+'…';
   const x=await getDraw(g,n);if(g!==state.g)return;
   if(!x){sum.className='status warn';sum.textContent=`O resultado do concurso ${n} ainda não está disponível. Tente de novo depois do sorteio (com internet).`;$('#an-ctab').innerHTML='';return}
@@ -1194,41 +1171,60 @@ async function conferirAnalise0(){
 }
 $('#an-chk').addEventListener('click',conferirAnalise);
 $('#tm-clear').addEventListener('click',()=>{const g=state.g;state.tm[g]=[];const t=ls.get('es-tm')||{};delete t[g];ls.set('es-tm',t);state.tmInfo[g]=null;$('#tm-msg').textContent='Jogos teimosinhos apagados.';$('#tm-ctab').innerHTML='';$('#tm-csum').textContent='';renderTeimo()});
-const FECH={"16-14":{"e":[[0]],"p14":21647.4,"p13":670.4},"16-13":{"e":[[0]],"p14":21647.4,"p13":670.4},"17-14":{"e":[[2,6],[5,11],[3,8],[15,16],[10,12],[7,13],[0,1],[4,9]],"p14":2982.4,"p13":115.5},"17-13":{"e":[[0,1]],"p14":21647.4,"p13":670.4},"18-14":{"e":[[6,12,16],[3,15,17],[1,2,11],[4,8,14],[0,7,9],[5,10,13],[8,10,12],[2,9,15],[4,6,10],[1,3,9],[4,5,12],[2,7,17],[6,8,13],[1,7,15],[0,2,3],[12,13,14],[9,11,17],[5,8,16],[4,13,16],[5,6,14],[0,1,17],[3,7,11],[10,14,16],[0,11,15]],"p14":979.8,"p13":44.8},"18-13":{"e":[[7,12,16],[5,13,14],[8,11,17],[9,10,15],[1,3,4],[0,14,15]],"p14":3640.0,"p13":124.4},"19-14":{"e":[[3,9,13,16],[0,4,5,11],[1,8,12,18],[0,2,6,18],[3,6,10,11],[2,5,12,13],[7,13,14,15],[6,7,8,17],[0,9,12,17],[4,14,16,17],[1,9,10,14],[11,12,15,16],[7,10,16,18],[1,2,11,17],[0,8,10,13],[2,3,4,15],[1,5,6,16],[0,1,3,7],[3,5,8,14],[5,9,15,18],[4,7,9,12],[2,8,9,16],[11,13,17,18],[1,4,6,13],[5,10,15,17],[3,6,12,14],[2,7,11,14],[4,10,12,18],[0,4,8,15],[6,8,9,11],[0,14,16,18],[2,3,17,18],[2,6,10,15],[1,11,14,15],[5,7,9,17],[4,5,7,10],[1,13,15,16],[3,8,10,12],[0,2,10,16],[4,8,13,18],[1,3,4,17],[2,9,13,14],[7,8,11,16],[0,6,14,17],[3,9,11,18],[0,7,12,13],[6,7,15,18],[1,2,5,8],[6,12,16,17],[5,11,12,14],[0,3,5,15],[9,10,11,13],[1,2,7,12],[8,9,15,17],[4,5,6,9],[8,10,14,18],[1,5,13,18],[0,1,9,15],[3,10,13,17],[3,4,7,16],[2,8,12,14],[0,3,11,13],[1,4,14,18],[5,6,8,13],[2,4,13,17],[0,8,16,17],[1,10,11,12],[2,5,16,18],[4,6,11,16],[0,6,7,9],[7,12,15,17],[0,4,10,14],[6,12,13,15],[2,3,9,10],[6,14,15,16],[6,9,17,18],[3,5,12,16],[4,8,10,11],[1,3,6,8],[0,11,15,18],[12,13,14,16],[2,7,8,15],[1,4,9,16],[1,7,10,17],[3,5,7,18],[0,2,5,14],[2,6,7,13],[3,15,16,18],[5,8,12,17],[5,9,10,16],[3,11,14,17],[0,2,4,12],[5,7,11,15],[1,8,13,14],[0,5,10,18],[2,9,11,18],[7,8,9,14],[4,5,13,16],[9,12,14,15],[0,1,6,12],[1,4,10,15],[4,7,17,18],[1,2,3,16],[6,7,12,14],[0,1,7,11],[6,11,13,18],[1,3,5,12],[0,3,9,18],[2,15,17,18],[4,9,11,13],[0,1,13,17],[3,8,11,13],[5,6,14,17],[3,10,13,14],[3,4,6,8],[7,10,15,16],[4,6,15,17],[2,10,11,17],[9,12,13,18],[1,10,13,18],[2,5,6,12],[1,9,11,16],[5,7,16,17],[3,4,11,12],[1,7,9,14],[6,8,13,16],[2,12,14,17],[2,13,15,16],[1,4,8,16],[4,5,15,16],[1,2,6,14],[3,9,14,15],[0,2,7,8],[0,5,9,11],[4,6,9,10],[2,3,5,13],[0,10,11,14],[0,3,4,6],[0,4,12,15],[8,11,12,18],[1,15,16,17]],"p14":199.9,"p13":12.3},"19-13":{"e":[[1,5,6,16],[7,8,13,18],[0,3,4,9],[10,11,14,17],[2,7,12,15],[2,8,13,15],[9,12,17,18],[0,4,10,11],[3,5,6,14],[1,3,14,16],[0,4,17,18],[9,10,11,18],[5,8,12,13]],"p14":1717.7,"p13":62.5},"20-13":{"e":[[0,14,15,16,19],[2,4,6,9,17],[3,7,8,11,12],[1,5,10,13,18],[2,6,8,16,18],[0,1,3,4,19],[9,10,12,14,17],[4,7,11,13,15],[3,5,6,15,17],[2,5,9,11,19],[0,7,8,13,17],[1,7,9,12,16],[0,6,10,11,14],[4,5,12,14,18],[1,2,8,10,15],[2,3,13,14,16],[6,12,13,18,19],[1,11,16,17,18],[0,3,9,15,18],[4,5,8,10,16],[2,7,10,18,19],[1,6,8,9,14],[0,2,5,7,12],[8,13,15,17,19],[3,6,7,10,19],[4,11,12,13,15],[1,5,7,14,17],[0,3,9,13,16],[4,8,11,14,18],[1,2,6,12,15],[3,4,10,16,17],[0,5,8,12,19],[4,7,9,15,18],[4,5,6,13,16],[0,2,12,13,17],[9,10,11,14,19],[1,2,11,15,16],[5,6,10,16,18],[1,8,14,17,18],[0,4,6,7,17],[1,9,11,13,15],[2,4,15,17,19]],"p14":528.6,"p13":21.2}};
-/* ===== Fechamento LotoFácil (garantia matemática) =====
+
+/* ===== FECHAMENTO (garantia matemática) — Mega Sena e LotoFácil =====
    Tabelas calculadas e conferidas em todos os casos possíveis.
-   Cada linha = dezenas que o jogo deixa de fora. p14/p13 = chance real "1 em X". */
-const P1_14=151/3268760,P1_13=4876/3268760;
+   LotoFácil: cada linha = posições que o jogo deixa de fora.
+   Mega Sena: cada linha = posições que entram no jogo.
+   pX = chance real "1 em X" de fazer X pontos ou mais com o fechamento. */
+const FECH={"16-14":{"e":[[0]],"p14":21647.4,"p13":670.4},"16-13":{"e":[[0]],"p14":21647.4,"p13":670.4},"17-14":{"e":[[2,6],[5,11],[3,8],[15,16],[10,12],[7,13],[0,1],[4,9]],"p14":2982.4,"p13":115.5},"17-13":{"e":[[0,1]],"p14":21647.4,"p13":670.4},"18-14":{"e":[[6,12,16],[3,15,17],[1,2,11],[4,8,14],[0,7,9],[5,10,13],[8,10,12],[2,9,15],[4,6,10],[1,3,9],[4,5,12],[2,7,17],[6,8,13],[1,7,15],[0,2,3],[12,13,14],[9,11,17],[5,8,16],[4,13,16],[5,6,14],[0,1,17],[3,7,11],[10,14,16],[0,11,15]],"p14":979.8,"p13":44.8},"18-13":{"e":[[7,12,16],[5,13,14],[8,11,17],[9,10,15],[1,3,4],[0,14,15]],"p14":3640.0,"p13":124.4},"19-14":{"e":[[3,9,13,16],[0,4,5,11],[1,8,12,18],[0,2,6,18],[3,6,10,11],[2,5,12,13],[7,13,14,15],[6,7,8,17],[0,9,12,17],[4,14,16,17],[1,9,10,14],[11,12,15,16],[7,10,16,18],[1,2,11,17],[0,8,10,13],[2,3,4,15],[1,5,6,16],[0,1,3,7],[3,5,8,14],[5,9,15,18],[4,7,9,12],[2,8,9,16],[11,13,17,18],[1,4,6,13],[5,10,15,17],[3,6,12,14],[2,7,11,14],[4,10,12,18],[0,4,8,15],[6,8,9,11],[0,14,16,18],[2,3,17,18],[2,6,10,15],[1,11,14,15],[5,7,9,17],[4,5,7,10],[1,13,15,16],[3,8,10,12],[0,2,10,16],[4,8,13,18],[1,3,4,17],[2,9,13,14],[7,8,11,16],[0,6,14,17],[3,9,11,18],[0,7,12,13],[6,7,15,18],[1,2,5,8],[6,12,16,17],[5,11,12,14],[0,3,5,15],[9,10,11,13],[1,2,7,12],[8,9,15,17],[4,5,6,9],[8,10,14,18],[1,5,13,18],[0,1,9,15],[3,10,13,17],[3,4,7,16],[2,8,12,14],[0,3,11,13],[1,4,14,18],[5,6,8,13],[2,4,13,17],[0,8,16,17],[1,10,11,12],[2,5,16,18],[4,6,11,16],[0,6,7,9],[7,12,15,17],[0,4,10,14],[6,12,13,15],[2,3,9,10],[6,14,15,16],[6,9,17,18],[3,5,12,16],[4,8,10,11],[1,3,6,8],[0,11,15,18],[12,13,14,16],[2,7,8,15],[1,4,9,16],[1,7,10,17],[3,5,7,18],[0,2,5,14],[2,6,7,13],[3,15,16,18],[5,8,12,17],[5,9,10,16],[3,11,14,17],[0,2,4,12],[5,7,11,15],[1,8,13,14],[0,5,10,18],[2,9,11,18],[7,8,9,14],[4,5,13,16],[9,12,14,15],[0,1,6,12],[1,4,10,15],[4,7,17,18],[1,2,3,16],[6,7,12,14],[0,1,7,11],[6,11,13,18],[1,3,5,12],[0,3,9,18],[2,15,17,18],[4,9,11,13],[0,1,13,17],[3,8,11,13],[5,6,14,17],[3,10,13,14],[3,4,6,8],[7,10,15,16],[4,6,15,17],[2,10,11,17],[9,12,13,18],[1,10,13,18],[2,5,6,12],[1,9,11,16],[5,7,16,17],[3,4,11,12],[1,7,9,14],[6,8,13,16],[2,12,14,17],[2,13,15,16],[1,4,8,16],[4,5,15,16],[1,2,6,14],[3,9,14,15],[0,2,7,8],[0,5,9,11],[4,6,9,10],[2,3,5,13],[0,10,11,14],[0,3,4,6],[0,4,12,15],[8,11,12,18],[1,15,16,17]],"p14":199.9,"p13":12.3},"19-13":{"e":[[1,5,6,16],[7,8,13,18],[0,3,4,9],[10,11,14,17],[2,7,12,15],[2,8,13,15],[9,12,17,18],[0,4,10,11],[3,5,6,14],[1,3,14,16],[0,4,17,18],[9,10,11,18],[5,8,12,13]],"p14":1717.7,"p13":62.5},"20-13":{"e":[[0,14,15,16,19],[2,4,6,9,17],[3,7,8,11,12],[1,5,10,13,18],[2,6,8,16,18],[0,1,3,4,19],[9,10,12,14,17],[4,7,11,13,15],[3,5,6,15,17],[2,5,9,11,19],[0,7,8,13,17],[1,7,9,12,16],[0,6,10,11,14],[4,5,12,14,18],[1,2,8,10,15],[2,3,13,14,16],[6,12,13,18,19],[1,11,16,17,18],[0,3,9,15,18],[4,5,8,10,16],[2,7,10,18,19],[1,6,8,9,14],[0,2,5,7,12],[8,13,15,17,19],[3,6,7,10,19],[4,11,12,13,15],[1,5,7,14,17],[0,3,9,13,16],[4,8,11,14,18],[1,2,6,12,15],[3,4,10,16,17],[0,5,8,12,19],[4,7,9,15,18],[4,5,6,13,16],[0,2,12,13,17],[9,10,11,14,19],[1,2,11,15,16],[5,6,10,16,18],[1,8,14,17,18],[0,4,6,7,17],[1,9,11,13,15],[2,4,15,17,19]],"p14":528.6,"p13":21.2}};
+const FECH_MEGA={"8-4":{"j":[[1,3,4,5,6,7]],"p4":2297.6,"p5":154042.6,"p6":50063860.0},"8-5":{"j":[[0,1,2,5,6,7],[0,2,3,4,5,6],[0,1,2,3,4,7],[0,1,4,5,6,7]],"p4":723.0,"p5":40901.8,"p6":12515965.0},"9-4":{"j":[[1,2,3,5,6,8],[0,2,3,4,5,7],[0,1,2,5,6,7]],"p4":830.0,"p5":51772.3,"p6":16687953.3},"9-5":{"j":[[0,2,5,6,7,8],[0,1,2,3,4,6],[1,3,4,5,7,8],[0,1,2,3,5,7],[0,1,4,5,6,8],[2,3,4,6,7,8],[1,2,3,4,5,8],[0,1,4,5,6,7],[0,1,2,3,7,8]],"p4":370.1,"p5":18645.8,"p6":5562651.1},"10-4":{"j":[[3,4,6,7,8,9],[0,1,2,5,8,9],[1,2,3,4,5,6]],"p4":778.2,"p5":51347.5,"p6":16687953.3},"10-5":{"j":[[0,1,2,5,7,9],[0,2,4,5,6,8],[1,3,4,6,7,8],[1,2,3,4,5,9],[0,2,3,6,7,9],[0,3,5,7,8,9],[0,1,4,6,8,9],[1,2,3,5,6,8],[4,5,6,7,8,9],[0,1,2,4,7,8],[0,1,3,4,5,6],[1,2,3,4,8,9],[1,2,3,4,5,7],[1,5,6,7,8,9],[0,1,2,4,7,9]],"p4":231.6,"p5":11225.1,"p6":3337590.7},"11-4":{"j":[[0,2,5,6,9,10],[1,3,4,7,8,9],[0,1,2,5,6,10],[2,3,4,5,7,8],[0,3,6,7,8,10]],"p4":516.2,"p5":32071.7,"p6":10012772.0},"11-5":{"j":[[2,3,5,6,7,9],[0,1,2,6,8,9],[2,3,4,5,8,10],[0,4,5,7,9,10],[0,1,3,4,5,6],[1,5,6,7,8,10],[0,1,2,3,7,10],[1,3,4,7,8,9],[1,2,4,6,9,10],[0,3,6,8,9,10],[0,2,4,6,7,8],[0,1,2,5,8,9],[1,2,3,5,9,10],[2,4,7,8,9,10],[0,2,5,6,7,10],[0,1,3,4,8,10],[0,3,5,7,8,9],[1,2,3,4,5,7],[1,4,5,6,8,9],[0,2,3,4,6,9],[3,4,5,6,7,10],[0,1,6,7,9,10],[0,1,2,3,6,8],[0,1,2,4,5,7],[2,3,6,8,9,10],[0,4,5,6,7,10]],"p4":142.5,"p5":6449.0,"p6":1925533.1},"12-4":{"j":[[0,2,3,4,9,10],[1,2,5,7,8,11],[0,1,5,6,10,11],[3,4,6,7,8,9],[1,3,4,5,9,11],[0,2,6,7,8,10]],"p4":398.1,"p5":25673.8,"p6":8343976.7},"12-5":{"j":[[1,3,5,7,8,11],[0,2,3,4,5,11],[0,1,4,9,10,11],[0,2,5,6,7,9],[1,3,4,6,7,10],[0,2,4,6,8,10],[3,4,5,6,8,9],[0,1,2,3,8,9],[2,7,8,9,10,11],[1,2,5,6,10,11],[0,3,6,7,10,11],[0,4,5,7,8,10],[1,2,4,5,7,9],[1,4,6,7,8,11],[0,1,3,5,9,10],[1,2,3,6,9,11],[0,5,6,8,9,11],[1,6,7,8,9,10],[0,3,4,7,8,9],[2,3,5,6,7,8],[1,2,3,4,8,10],[4,5,6,9,10,11],[0,1,2,3,7,10],[0,1,3,4,5,6],[0,1,2,7,8,11],[2,3,4,7,9,11],[0,3,6,8,10,11],[2,5,8,9,10,11],[0,2,4,6,9,10],[0,1,5,7,9,11],[2,4,5,7,10,11],[0,1,4,5,8,10],[3,5,6,7,9,10],[2,4,5,8,9,11],[1,3,4,8,10,11],[0,3,4,6,7,11],[0,1,2,4,6,8],[1,5,6,7,8,10],[0,2,3,5,9,10],[2,3,4,6,8,10],[0,1,3,6,7,9],[2,4,5,6,8,9],[1,3,5,9,10,11],[0,3,6,7,8,11]],"p4":94.1,"p5":3917.4,"p6":1137815.0},"13-4":{"j":[[0,1,4,6,10,12],[5,7,8,9,11,12],[2,3,4,6,7,11],[0,2,3,5,9,10],[1,2,3,7,8,10],[0,1,4,5,8,11],[2,3,6,8,9,12],[0,1,4,7,9,12],[5,6,8,10,11,12],[0,1,5,6,7,9],[2,3,4,10,11,12],[1,2,6,7,9,10]],"p4":212.3,"p5":12916.4,"p6":4171988.3},"13-5":{"j":[[0,1,6,9,10,12],[4,5,7,9,11,12],[2,4,6,10,11,12],[1,2,3,5,10,12],[0,2,5,8,10,11],[1,4,7,8,10,12],[0,2,6,7,9,11],[0,3,5,6,8,9],[0,1,3,4,6,11],[1,2,3,6,7,8],[0,3,7,10,11,12],[0,2,4,8,9,12],[3,4,8,9,10,11],[1,2,4,5,6,9],[0,2,3,4,5,7],[1,5,6,8,11,12],[0,1,5,6,7,10],[1,2,3,9,11,12],[0,1,7,8,9,11],[3,4,6,7,9,10],[2,5,7,8,9,10],[0,4,6,7,8,12],[1,2,4,7,10,11],[1,3,5,7,9,12],[0,1,2,3,9,10],[3,4,5,6,8,10],[0,1,4,5,11,12],[2,3,5,6,7,11],[1,5,6,9,10,11],[0,4,5,9,10,12],[2,3,7,8,11,12],[0,2,3,5,6,12],[2,6,8,9,10,12],[1,3,4,5,8,11],[0,1,3,8,10,12],[0,1,2,4,6,8],[0,1,2,5,7,12],[4,5,6,7,8,11],[3,6,8,9,11,12],[1,3,4,6,7,12],[0,1,3,4,7,9],[0,6,7,8,10,11],[2,3,4,5,9,11],[2,6,7,9,10,12],[3,5,7,8,10,12],[1,2,4,8,9,12],[0,2,4,7,8,10],[0,3,5,7,10,11],[1,4,5,8,9,10],[0,5,8,9,11,12],[0,4,6,9,10,11],[1,2,3,6,10,11],[2,3,4,8,9,12],[0,3,4,10,11,12],[1,6,7,9,11,12],[2,4,5,7,8,12],[4,5,6,7,8,9],[1,7,8,9,10,11],[5,6,9,10,11,12],[0,2,4,5,6,10],[0,3,7,8,9,12],[0,2,3,6,8,11],[2,5,7,8,9,11],[0,1,2,3,11,12],[0,1,3,4,5,8],[1,4,8,10,11,12],[1,4,5,7,10,12],[1,2,3,4,10,12],[0,5,6,7,8,12],[2,3,4,5,6,9],[0,2,7,10,11,12],[1,2,4,6,8,9],[0,1,2,5,9,11],[0,3,4,6,11,12],[2,3,6,7,9,10],[1,2,3,8,9,10],[0,3,6,7,8,11],[1,2,3,5,6,10]],"p4":63.5,"p5":2244.8,"p6":641844.4},"14-4":{"j":[[1,4,8,11,12,13],[0,2,6,9,10,12],[3,5,6,7,9,13],[2,3,4,7,10,11],[0,1,2,3,5,8],[0,5,7,8,10,11],[0,1,4,6,9,13],[1,5,6,7,10,12],[3,4,5,8,9,12],[2,6,8,9,11,13],[0,3,7,11,12,13],[1,2,4,5,10,13],[1,7,9,10,11,12],[3,4,6,7,8,10],[0,2,4,6,11,12],[2,3,7,8,9,13],[1,3,4,6,10,12],[0,4,5,6,9,13]],"p4":146.2,"p5":8694.7,"p6":2781325.6},"14-5":{"j":[[0,1,2,3,5,6],[1,2,3,4,9,10],[1,2,3,7,8,13],[0,1,4,5,11,13],[2,6,7,8,10,12],[5,7,8,11,12,13],[3,4,8,9,11,12],[2,4,5,7,9,11],[0,3,8,10,12,13],[0,4,5,6,8,10],[1,2,6,10,11,13],[1,3,5,10,11,12],[3,5,7,8,9,10],[1,5,6,9,12,13],[0,1,7,9,11,12],[0,3,4,7,9,13],[0,2,4,6,11,12],[0,2,6,8,9,13],[2,3,4,5,12,13],[0,2,3,7,10,11],[1,4,7,8,10,11],[1,3,4,6,7,12],[0,2,5,9,10,12],[4,6,9,10,11,13],[1,3,6,8,9,11],[1,2,4,5,8,12],[0,1,6,7,9,10],[3,5,6,7,10,13],[0,3,6,11,12,13],[0,1,2,7,12,13],[2,3,6,7,9,12],[4,7,9,10,12,13],[2,3,5,6,8,11],[1,5,8,9,10,13],[0,5,6,7,9,11],[2,4,8,10,11,13],[4,5,6,7,8,13],[0,1,4,8,9,12],[2,3,5,9,11,13],[0,3,5,7,8,12],[0,1,2,8,10,11],[6,8,9,10,11,12],[1,2,4,5,7,10],[1,3,4,6,8,13],[0,3,4,5,6,9],[0,2,4,7,8,9],[4,5,6,10,11,12],[0,6,7,8,11,13],[0,1,3,4,10,12],[1,2,9,11,12,13],[0,2,5,7,10,13],[1,2,5,6,7,11],[1,3,7,9,11,13],[0,1,5,6,8,12],[0,3,4,5,8,11],[1,2,4,6,8,9],[3,4,6,7,10,11],[0,4,6,10,12,13],[0,1,3,9,10,13],[2,3,6,8,10,12],[0,1,3,5,7,8],[1,4,5,7,9,12],[0,4,9,10,11,13],[2,3,4,7,11,12],[3,5,8,9,12,13],[0,2,3,8,9,11],[1,7,10,11,12,13],[1,2,4,6,7,13],[2,4,5,6,9,10],[6,7,8,9,12,13],[0,5,7,10,11,12],[0,1,2,3,4,11],[0,2,4,8,12,13],[2,5,7,8,9,11],[3,4,5,8,9,10],[0,3,6,9,10,12],[1,2,6,10,12,13],[0,1,2,3,5,9],[1,5,6,8,10,13],[1,3,4,5,11,13],[0,5,8,9,11,13],[0,2,3,4,7,10],[1,4,6,8,11,12],[2,7,9,10,11,13],[1,3,7,8,10,12],[2,5,6,11,12,13],[2,3,4,6,9,13],[0,1,6,9,10,11],[0,3,4,6,7,8],[3,8,10,11,12,13],[1,4,7,8,10,13],[0,2,4,5,6,7],[0,1,5,7,12,13],[3,5,9,10,11,12],[0,1,2,8,11,12],[4,6,7,8,9,11],[2,7,8,9,10,12],[2,3,5,8,10,13],[1,4,5,9,10,11],[0,3,5,6,10,13],[2,4,5,9,12,13],[3,4,5,7,8,12],[0,2,4,10,11,12],[1,5,6,7,9,10],[0,3,6,7,11,13],[0,4,6,7,11,12],[2,3,4,9,12,13],[0,1,2,4,6,13],[2,3,5,10,11,12],[0,4,7,8,9,10],[1,5,8,9,11,13],[0,5,6,8,10,11],[2,3,6,7,11,12],[1,2,6,8,9,12],[1,4,5,6,10,12],[0,1,2,7,8,13],[1,2,3,7,10,12],[0,4,7,8,11,13],[1,2,5,6,7,13],[4,5,8,9,10,12],[0,1,3,8,10,11],[3,6,9,10,11,13],[2,4,5,7,10,13],[1,2,3,4,7,8],[0,1,4,5,9,12]],"p4":45.7,"p5":1425.9,"p6":400510.9}};
+const TOTAL={mega:50063860,loto:3268760};
+const P1={loto:{14:151/3268760,13:4876/3268760},mega:{6:1/50063860,5:325/50063860,4:21790/50063860}};
+const FE_OPC={
+  loto:{n:[16,17,18,19,20],nDef:18,t:[[14,'14 pontos'],[13,'13 pontos']],tDef:14,mostra:[[14,'14 pontos ou mais'],[13,'13 pontos ou mais']],tab:()=>FECH},
+  mega:{n:[8,9,10,11,12,13,14],nDef:10,t:[[5,'Quina'],[4,'Quadra']],tDef:4,mostra:[[5,'quina ou sena'],[4,'quadra ou mais']],tab:()=>FECH_MEGA}};
 const um=x=>'1 em '+Math.round(x).toLocaleString('pt-BR');
-function feChave(){let n=+$('#fe-n').value,t=+$('#fe-t').value;if(n===20&&t===14){t=13;$('#fe-t').value='13'}return n+'-'+t}
+const nomeT=(g,t)=>FE_OPC[g].t.find(x=>x[0]===t)[1].toLowerCase();
+let feJogoMontado='';
+function feMontar(){
+  const g=state.g;if(feJogoMontado===g)return feChave()&&fePrevia();feJogoMontado=g;const o=FE_OPC[g];
+  $('#fe-n').innerHTML=o.n.map(n=>`<option value="${n}"${n===o.nDef?' selected':''}>${n} dezenas</option>`).join('');
+  $('#fe-t').innerHTML=o.t.map(([t,nm])=>`<option value="${t}"${t===o.tDef?' selected':''}>${nm}</option>`).join('');
+  $('#fe-lead').innerHTML=`Usa as ${CFG[g].pick} dezenas de <b>Os três quadros juntos</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as ${CFG[g].pick} dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz o prêmio garantido. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.`;
+  $('#fe-info').textContent='';$('#fe-dz').innerHTML='';fePrevia();
+}
+function feChave(){const g=state.g,tab=FE_OPC[g].tab();let n=+$('#fe-n').value,t=+$('#fe-t').value;
+  if(!tab[n+'-'+t]){const alt=FE_OPC[g].t.map(x=>x[0]).find(tt=>tab[n+'-'+tt]);t=alt;$('#fe-t').value=String(t)}return n+'-'+t}
 function fePrevia(){
-  const k=feChave(),f=FECH[k],[n,t]=k.split('-').map(Number),q=f.e.length,p=preco('loto');
-  [...$('#fe-t').options].forEach(o=>o.disabled=n===20&&o.value==='14');
-  $('#fe-prev').innerHTML=`${n} dezenas com garantia de ${t} pontos: <b>${q} jogo${q>1?'s':''}</b> (${brl(q*p)}).${n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':''}`;
+  const g=state.g,tab=FE_OPC[g].tab(),k=feChave(),f=tab[k],[n,t]=k.split('-').map(Number),q=(f.e||f.j).length,p=preco(g);
+  [...$('#fe-t').options].forEach(o=>o.disabled=!tab[n+'-'+o.value]);
+  $('#fe-prev').innerHTML=`${n} dezenas com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''}</b> (${brl(q*p)}).`+(g==='loto'&&n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':'');
+  return true;
 }
 function dezenasFechamento(g,n){
   garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);
   const base=[...state.mp[g]],{cnt}=somaTres(g),nt=notas(g),r={};
-  const extras=range(1,25).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,n-15);
+  const extras=range(1,CFG[g].max).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,n-CFG[g].pick);
   return{base,extras,todas:[...base,...extras]};
 }
+const comb=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 $('#fe-n').addEventListener('change',fePrevia);
 $('#fe-t').addEventListener('change',fePrevia);
 $('#fe-go').addEventListener('click',()=>{
-  if(!state.st||state.g!=='loto')return;
-  const g='loto',k=feChave(),f=FECH[k],[n,t]=k.split('-').map(Number);
+  if(!state.st)return;
+  const g=state.g,c=CFG[g],tab=FE_OPC[g].tab(),k=feChave(),f=tab[k],[n,t]=k.split('-').map(Number);
   const{base,extras,todas}=dezenasFechamento(g,n);
   const pos=wperm(todas,()=>1);
-  const jogos=f.e.map(ex=>pos.filter((v,i)=>!ex.includes(i)).sort(num));
-  state.an[g]=jogos;state.fe={n,t,todas:[...todas].sort(num),extras};salvarAnalise(g);
-  const q=jogos.length,p=preco(g),esp14=1/(1-Math.pow(1-P1_14,q)),esp13=1/(1-Math.pow(1-P1_13,q)),dentro=3268760/[1,16,136,816,3876,15504][n-15];
-  $('#fe-dz').innerHTML=state.fe.todas.map(v=>ball(v,'sm'+(extras.includes(v)?' x':''))).join('');
+  const jogos=g==='loto'?f.e.map(ex=>pos.filter((v,i)=>!ex.includes(i)).sort(num)):f.j.map(inc=>inc.map(i=>pos[i]).sort(num));
+  state.an[g]=jogos;salvarAnalise(g);
+  const q=jogos.length,p=preco(g),dentro=TOTAL[g]/comb(n,c.pick);
+  $('#fe-dz').innerHTML=[...todas].sort(num).map(v=>ball(v,'sm'+(extras.includes(v)?' x':''))).join('');
+  const linhas=FE_OPC[g].mostra.map(([tt,nm])=>{const pf=f['p'+tt],pe=1/(1-Math.pow(1-P1[g][tt],q));return `• Chance real de ${nm}: <b>${um(pf)}</b>. Com ${q} jogos comuns bem espalhados: ${um(pe)}.<br>`}).join('');
   $('#fe-info').className='status';
-  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${t} pontos: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b> As dezenas com contorno tracejado são as extras.<br>`+
-    `• A garantia vale se as 15 sorteadas estiverem entre estas ${n} dezenas: chance de ${um(dentro)}.<br>`+
-    `• Chance real de fazer 14 ou mais: <b>${um(f.p14)}</b>. Com ${q} jogos comuns bem espalhados: ${um(esp14)}.<br>`+
-    `• Chance real de fazer 13 ou mais: <b>${um(f.p13)}</b>. Com ${q} jogos comuns bem espalhados: ${um(esp13)}.<br>`+
-    `• Pelo mesmo valor, o fechamento troca um pouco de chance pela garantia. Nenhum método muda a chance de cada jogo: 1 em 3.268.760 de fazer 15 pontos.`;
+  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${nomeT(g,t)}: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b> As dezenas com contorno tracejado são as extras.<br>`+
+    `• A garantia vale se as ${c.pick} sorteadas estiverem entre estas ${n} dezenas: chance de ${um(dentro)}.<br>`+linhas+
+    `• Pelo mesmo valor, o fechamento troca um pouco de chance pela garantia. Nenhum método muda a chance de cada jogo: ${um(TOTAL[g])} de acertar ${g==='loto'?'os 15 pontos':'a sena'}.`;
   $('#an-msg').className='status';$('#an-msg').textContent=`Fechamento gerado: ${q} jogo${q>1?'s':''}. A conferência está logo abaixo.`;
   renderListas();renderAnalise();preencherConcursos(true);conferirAnalise();
 });

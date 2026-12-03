@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <g fill="none" stroke="#000" stroke-width="10">
+    <path d="M200 18 358 109v182L200 382 42 291V109Z"/>
+    <path d="M200 48 332 124v152L200 352 68 276V124Z" stroke-width="5"/>
+  </g>
+  <text x="200" y="228" text-anchor="middle" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="800" font-size="128" fill="#000" textLength="250" lengthAdjust="spacingAndGlyphs">RCM</text>
+  <text x="200" y="282" text-anchor="middle" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="700" font-size="40" fill="#000" textLength="220" lengthAdjust="spacingAndGlyphs">SISTEMAS</text>
+</svg>
