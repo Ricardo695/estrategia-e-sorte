@@ -7,16 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.6.0",
+  versao: "1.7.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "Novo quadro Menos saíram + Podem sair: junta as dezenas desses dois quadros, gera de 1 a 180 jogos sem repetir e tem conferência própria.",
-    "Gerar jogos: agora você escolhe de 1 a 80 jogos, montados a partir do Meu jogo (seus números, Sugestão ou Mistura). Novo botão Limpar jogos.",
-    "Dezenas teimosinhas: novo botão Limpar jogos teimosinhos.",
-    "Conferências já vêm com o último concurso e a data do sorteio, e o quadro de pontos (15, 14, 13, 12 e 11) fica fixo enquanto você rola os jogos.",
-    "Os jogos gerados ficam salvos no aparelho para conferir depois do sorteio."
+    "Nova página de compra com Pix: pagar com chave Pix ou com QR Code, e enviar o comprovante pelo WhatsApp.",
+    "Login mais seguro. Se o aplicativo pedir, entre de novo com seu e-mail e senha."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
@@ -25,18 +22,29 @@ window.ES_CONFIG = {
   precos: { mega: 6.00, loto: 3.50 },
   precosConferidos: "02/12/2026",
 
-  /* Link para quem quer comprar ou recuperar acesso.
-     Ex.: "https://wa.me/5511999999999" (WhatsApp) ou a página de vendas.
+  /* Link para quem quer comprar: a página de compra com Pix (comprar.html).
      Deixe "" para esconder o link na tela de login. */
-  linkCompra: "",
+  linkCompra: "https://ricardo695.github.io/estrategia-e-sorte/comprar.html",
   textoCompra: "Quero comprar meu acesso",
 
   /* WhatsApp para o comprador enviar o código do aparelho.
      Ex.: "https://wa.me/5511999999999". Deixe "" para esconder o botão. */
-  whatsappAtivacao: "",
+  whatsappAtivacao: "https://wa.me/5591992408878",
 
   /* Texto de contato mostrado quando a pessoa esquece a senha ou troca de aparelho. */
-  contatoSuporte: "Fale com quem vendeu o seu acesso.",
+  contatoSuporte: "Fale com o suporte pelo WhatsApp (91) 99240-8878.",
+
+  /* Página de compra (comprar.html).
+     preco: valor do acesso em reais (0 = a pessoa digita o valor no banco).
+     O QR Code (pix-qr.svg) e o "copia e cola" abaixo são gerados juntos:
+     se mudar o preço ou a chave, peça para gerar de novo os dois. */
+  venda: {
+    preco: 0,
+    descricao: "Acesso ao aplicativo Estratégia e Sorte (Mega Sena e LotoFácil)",
+    chavePix: "63.851.268/0001-57",
+    tipoChave: "CNPJ",
+    pixCopiaECola: "00020126360014br.gov.bcb.pix0114638512680001575204000053039865802BR5918ESTRATEGIA E SORTE6005BELEM62070503***63049D64"
+  },
 
   /* Endereço do seu repositório (usado no painel de administração). */
   github: "https://github.com/Ricardo695/estrategia-e-sorte",

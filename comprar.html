@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estratégia e Sorte | Comprar acesso</title>
+<meta name="description" content="Compre seu acesso ao aplicativo Estratégia e Sorte com Pix.">
+<meta name="theme-color" content="#0e5a3d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mega:#209869;--mega2:#0b4d33;--loto:#930089;--loto2:#4f0049;--ouro:#f9d71c;--ink:#141814;--mute:#5b625c;--line:#d9ddd6;--bg:#f6f7f4}
+*{box-sizing:border-box;min-width:0}
+html{min-height:100%;background:#4f0049}
+body{margin:0;min-height:100vh;font:16px/1.5 Barlow,system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(118deg,var(--mega2) 0%,var(--mega) 44%,var(--loto) 56%,var(--loto2) 100%)}
+.wrap{max-width:620px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 40px}
+.top{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:18px}
+.top img{width:58px;height:58px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.top h1{font:800 clamp(30px,6vw,42px)/1 "Barlow Condensed",sans-serif;margin:0;text-transform:uppercase}
+.top h1 em{font-style:normal;color:var(--ouro)}
+.card{background:#fff;border-radius:22px;padding:clamp(20px,4vw,30px);box-shadow:0 24px 60px rgba(0,0,0,.3);margin-bottom:16px}
+h2{font:800 28px/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#fff7cc;border-radius:14px;padding:12px 16px;margin:6px 0 4px}
+.price[hidden]{display:none}
+.price b{font:800 40px/1 "Barlow Condensed",sans-serif}
+.step{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mega);color:#fff;font:800 20px/1 "Barlow Condensed",sans-serif}
+.step h3{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:460px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;font:800 20px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);cursor:pointer;min-height:64px;text-align:left}
+.opt small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--mute);margin-top:4px}
+.opt[aria-pressed="true"]{border-color:var(--mega);background:#e9f6ef}
+.panel{margin-top:12px;border:1.5px dashed var(--line);border-radius:14px;padding:14px}
+.panel[hidden]{display:none}
+.key{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.key code{flex:1;font:700 22px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.03em;background:var(--bg);border-radius:10px;padding:10px 12px;word-break:break-all}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;cursor:pointer;background:var(--ouro);color:var(--ink);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.btn.g{background:var(--mega);color:#fff}
+.btn.w{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#25d366;color:#08331a;text-decoration:none;min-height:56px;font-size:clamp(18px,5vw,22px);text-align:center;padding:8px 14px}
+.qr{display:block;width:min(260px,80%);margin:4px auto 10px;border:8px solid #fff;outline:1.5px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:86px;font:13px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);resize:none}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.dev{white-space:nowrap;display:inline-block;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;background:var(--bg);border-radius:8px;padding:4px 10px}
+.ok{color:var(--mega2);font-weight:700}
+.back{color:#fff;font-weight:600}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--loto);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="icon-192.png" alt=""><h1>Estratégia <em>e Sorte</em></h1></div>
+
+  <div class="card">
+    <h2>Comprar acesso</h2>
+    <p class="sub" id="desc"></p>
+    <div class="price" id="price" hidden><span>Valor</span><b id="valor"></b></div>
+
+    <div class="step">
+      <span class="n">1</span>
+      <div style="flex:1">
+        <h3>Pague com Pix</h3>
+        <div class="opts">
+          <button class="opt" type="button" id="o-chave" aria-pressed="false">Pagar com chave Pix<small>Copie a chave e cole no app do seu banco</small></button>
+          <button class="opt" type="button" id="o-qr" aria-pressed="false">Gerar QR Code<small>Aponte a câmera do app do banco ou use o copia e cola</small></button>
+        </div>
+        <div class="panel" id="p-chave" hidden>
+          <p style="margin:0 0 8px">Chave Pix (<span id="tipo"></span>):</p>
+          <div class="key"><code id="chave"></code><button class="btn g" type="button" id="c-chave">Copiar chave</button></div>
+          <p class="note">No app do seu banco: Pix → Pagar com chave → cole a chave<span id="dica-valor"></span>. Confira o nome do recebedor antes de confirmar.</p>
+        </div>
+        <div class="panel" id="p-qr" hidden>
+          <img class="qr" src="pix-qr.svg" alt="QR Code Pix para pagamento">
+          <p style="margin:0 0 6px;font-weight:700">Pix copia e cola:</p>
+          <textarea id="cc" readonly></textarea>
+          <button class="btn g" type="button" id="c-cc" style="margin-top:8px">Copiar código</button>
+          <p class="note">No celular, use <b>Copiar código</b> e cole em Pix → Copia e cola, no app do seu banco<span id="dica-valor2"></span>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="n">2</span>
+      <div style="flex:1">
+        <h3>Envie o comprovante pelo WhatsApp</h3>
+        <p style="margin:0">Código do seu aparelho: <span class="dev" id="dev">…</span></p>
+        <p class="note">Faça a compra pelo mesmo aparelho e navegador em que vai usar o aplicativo: o acesso fica ligado a este código.</p>
+        <a class="btn w" id="wa" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="n">3</span>
+      <div style="flex:1">
+        <h3>Receba seu acesso</h3>
+        <p style="margin:0">Depois da confirmação do pagamento, você recebe pelo WhatsApp o seu e-mail de acesso e a senha. É só entrar no aplicativo.</p>
+      </div>
+    </div>
+  </div>
+  <p style="text-align:center"><a class="back" href="index.html">Já tenho acesso: entrar no aplicativo</a></p>
+</div>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), cfg = window.ES_CONFIG || {}, v = cfg.venda || {};
+  const brl = x => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  $('#desc').textContent = v.descricao || 'Acesso ao aplicativo Estratégia e Sorte.';
+  if (Number(v.preco) > 0) { $('#price').hidden = false; $('#valor').textContent = brl(Number(v.preco)); }
+  else { $('#dica-valor').textContent = ' e digite o valor combinado'; $('#dica-valor2').textContent = ' e digite o valor combinado'; }
+  $('#chave').textContent = v.chavePix || '';
+  $('#tipo').textContent = v.tipoChave || '';
+  $('#cc').value = v.pixCopiaECola || '';
+  let dev = '';
+  try { dev = window.ES_AUTH.codigoAparelho(); } catch (e) {}
+  $('#dev').textContent = dev || 'indisponível';
+  const num = (cfg.whatsappAtivacao || '').replace(/\D/g, '');
+  const texto = `Olá! Fiz o Pix para comprar o acesso ao Estratégia e Sorte${Number(v.preco) > 0 ? ' (' + brl(Number(v.preco)) + ')' : ''}. Código do meu aparelho: ${dev}. Vou enviar o comprovante.`;
+  if (num) $('#wa').href = `https://wa.me/${num}?text=${encodeURIComponent(texto)}`; else $('#wa').hidden = true;
+
+  function abrir(qual) {
+    for (const q of ['chave', 'qr']) { $('#o-' + q).setAttribute('aria-pressed', q === qual); $('#p-' + q).hidden = q !== qual; }
+  }
+  $('#o-chave').addEventListener('click', () => abrir('chave'));
+  $('#o-qr').addEventListener('click', () => abrir('qr'));
+  async function copiar(txt, btn, rotulo) {
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} t.remove(); }
+    btn.textContent = 'Copiado!'; setTimeout(() => btn.textContent = rotulo, 1800);
+  }
+  $('#c-chave').addEventListener('click', e => copiar((v.chavePix || '').replace(/\D/g, ''), e.currentTarget, 'Copiar chave'));
+  $('#c-cc').addEventListener('click', e => copiar(v.pixCopiaECola || '', e.currentTarget, 'Copiar código'));
+})();
+</script>
+</body>
+</html>

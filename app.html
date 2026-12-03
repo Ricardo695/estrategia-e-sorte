@@ -1173,7 +1173,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     let validade='';const pz=+$('#ad-prazo').value;if(pz){const d=new Date();d.setDate(d.getDate()+pz);validade=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     amsg('Gerando…',true);
     const sal=hx(crypto.getRandomValues(new Uint8Array(16)));
-    const u={nome,k:await A.chaveEmail(email),s:sal,h:await A.hashSenha(senha,sal),validade,ativo:true};
+    const u={nome,k:await A.chaveEmail(email),s:sal,h:await A.hashLinha(senha,sal),v:2,validade,ativo:true};
     if(!livre)u.d=await A.chaveAparelho(dev);
     $('#ad-linha').value='  '+JSON.stringify(u)+',';
     const em=email.trim().toLowerCase(),sn=senha.toUpperCase();

@@ -4,7 +4,10 @@
    - A lista de usuários fica em usuarios.js e é lida da internet a cada
      abertura, então bloquear ou vencer um acesso vale na hora.
    - Cada comprador fica preso a um aparelho (campo "d"); sem "d", o acesso vale em qualquer aparelho.
-   - Os parâmetros abaixo precisam ser IGUAIS aos da ferramenta gerar-acesso.html. */
+   - Os parâmetros abaixo precisam ser IGUAIS aos da ferramenta gerar-acesso.html.
+   - Formato 2 ("v":2): o campo "h" guarda um SELO da senha (SHA-256 do PBKDF2),
+     e a sessão guarda o PBKDF2. Assim, copiar dados do usuarios.js não basta
+     para entrar: a sessão só é aceita se veio de quem digitou a senha certa. */
 (function () {
   const ITER = 150000;
   const SESSION = 'es-sessao';
@@ -32,6 +35,9 @@
     const key = await crypto.subtle.importKey('raw', enc.encode(normSenha(senha)), 'PBKDF2', false, ['deriveBits']);
     return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: ITER }, key, 256));
   }
+
+  async function selo(t) { return hex(await crypto.subtle.digest('SHA-256', enc.encode('es-sessao|' + t))); }
+  async function hashLinha(senha, salHex) { return selo(await hashSenha(senha, salHex)); }
 
   /* Código deste aparelho: criado uma vez e guardado neste navegador.
      O acesso de cada comprador fica preso ao código do aparelho dele. */
@@ -92,8 +98,8 @@
     try { lista = await carregarUsuarios(); } catch (e) { return { ok: false, msg: 'Sem conexão com a internet. O aplicativo precisa de internet para entrar.' }; }
     const k = await chaveEmail(email);
     const u = [...lista].reverse().find(x => x && x.k === k); // a linha mais nova vale
-    const h = u && u.s ? await hashSenha(senha, u.s) : await hashSenha(senha, '00'.repeat(16));
-    if (!u || h !== u.h) {
+    const t = await hashSenha(senha, u && u.s ? u.s : '00'.repeat(16));
+    if (!u || u.v !== 2 || await selo(t) !== u.h) {
       const rest = registrarErro();
       return { ok: false, msg: 'E-mail ou senha incorretos.' + (rest > 0 && rest <= 2 ? ' Restam ' + rest + ' tentativa(s).' : rest === 0 ? ' Acesso bloqueado por alguns minutos.' : '') };
     }
@@ -102,17 +108,18 @@
     if (sit === 'bloqueado') return { ok: false, msg: 'Este acesso está bloqueado. ' + (cfg().contatoSuporte || '') };
     if (sit === 'vencido') return { ok: false, msg: 'Seu acesso venceu em ' + u.validade.split('-').reverse().join('/') + '. ' + (cfg().contatoSuporte || '') };
     store.del(TRIES);
-    store.set(SESSION, { k, email: normEmail(email), nome: u.nome || '', validade: u.validade || '', admin: u.admin === true, t: Date.now() });
+    store.set(SESSION, { k, tk: t, email: normEmail(email), nome: u.nome || '', validade: u.validade || '', admin: u.admin === true, t: Date.now() });
     return { ok: true };
   }
 
   /* Confere a sessão contra a lista atual (online). */
   async function verificar() {
     const s = store.get(SESSION);
-    if (!s || !s.k) return { ok: false, motivo: 'sem-sessao' };
+    if (!s || !s.k || !s.tk) { store.del(SESSION); return { ok: false, motivo: 'sem-sessao' }; }
     let lista;
     try { lista = await carregarUsuarios(); } catch (e) { return { ok: false, motivo: 'offline' }; }
     const u = [...lista].reverse().find(x => x && x.k === s.k);
+    if (!u || u.v !== 2 || await selo(s.tk) !== u.h) { store.del(SESSION); return { ok: false, motivo: 'sem-sessao' }; }
     const sit = situacao(u);
     if (sit !== 'ok') { store.del(SESSION); return { ok: false, motivo: sit }; }
     if (u.d && u.d !== await chaveAparelho(codigoAparelho())) { store.del(SESSION); return { ok: false, motivo: 'outro-aparelho' }; }
@@ -123,5 +130,5 @@
 
   function sair() { store.del(SESSION); }
 
-  window.ES_AUTH = { entrar, verificar, sair, sessao: () => store.get(SESSION), senhaValida, emailValido, chaveEmail, hashSenha, codigoAparelho, chaveAparelho };
+  window.ES_AUTH = { entrar, verificar, sair, sessao: () => store.get(SESSION), senhaValida, emailValido, chaveEmail, hashSenha, hashLinha, codigoAparelho, chaveAparelho };
 })();
