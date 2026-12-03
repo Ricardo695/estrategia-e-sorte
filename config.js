@@ -7,14 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "1.7.3",
+  versao: "1.8.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "LotoFácil: GERAR DEZENAS funciona como um sorteio. A cada toque aparecem dezenas diferentes.",
-    "LotoFácil: em Os três quadros juntos, GERAR JOGO soma as dezenas sorteadas nos três quadros e monta um jogo de 15. Depois escolha a quantidade e toque em GERAR JOGO.",
-    "LotoFácil: a conferência agora se chama CONFERIDOR DE JOGOS."
+    "LotoFácil: novo FECHAMENTO com garantia de 13 ou 14 pontos (16 a 20 dezenas), montado com as dezenas sorteadas nos três quadros.",
+    "O fechamento mostra a garantia, o custo e a chance real de 13 e 14 pontos, comparada com a mesma quantidade de jogos comuns."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
