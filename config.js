@@ -7,15 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.0.0",
+  versao: "2.0.1",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
-    "Versão 2.0: Mega Sena e LotoFácil agora funcionam do mesmo jeito no painel dos quadros: GERAR DEZENAS (sorteio), Os três quadros juntos e GERAR JOGO.",
-    "Novo FECHAMENTO também na Mega Sena, com garantia de quadra ou quina, mostrando a chance real.",
-    "Nova logomarca RCMsistemas.",
-    "Todos os botões foram revisados e testados nas duas loterias."
+    "Nova página para instalar o aplicativo no celular (Android e iPhone) e no computador, sem baixar arquivo.",
+    "Versão 2.0: Mega Sena e LotoFácil com GERAR DEZENAS, Os três quadros juntos, fechamento e nova logomarca RCMsistemas."
   ],
 
   /* Preço oficial da aposta simples (Caixa). É o valor AUTOMÁTICO que todos recebem
