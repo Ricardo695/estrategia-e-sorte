@@ -119,6 +119,8 @@ body[data-g=loto] .so-mega{display:none}
 .tm-vol{margin:10px 0}
 .tm-vol .cell.on{background:#e8c300;color:#141814;border-color:#e8c300}
 .qtd{display:flex;align-items:center;gap:8px;font-weight:700}
+.qtd select{font-size:16px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:var(--bg);color:var(--ink)}
+#an-estilo-d{max-width:340px;white-space:normal;line-height:1.35}
 .qtd input{width:90px;font-size:18px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;text-align:center;background:var(--bg);color:var(--ink)}
 .qtd small{font-weight:500;color:var(--mute)}
 .games.lim{max-height:560px;overflow:auto}
@@ -249,6 +251,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <div class="box mp"><h3 id="mp-h">Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Gerar jogo</button></div></div>
     </div>
     <div class="gen" role="group" aria-label="Jogos de Menos saíram + Podem sair">
+      <label class="qtd so-mega">Estilo dos jogos<select id="an-estilo"><option value="conc">Concentrado no Jogo 1</option><option value="esp">Espalhado</option></select><small id="an-estilo-d"></small></label>
       <label class="qtd">Quantos jogos<input type="number" id="an-qtd" min="1" max="180" value="10" inputmode="numeric"><small>de 1 a 180</small></label>
       <button class="btn" id="an-go">GERAR JOGOS</button>
       <span class="pill" id="an-tot"></span>
@@ -1145,7 +1148,33 @@ function autoMega(novo){
   if(novo)for(const k of QUADROS.mega)if(state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k],state.lj[g][k]);
   garantirTres(g);state.mp[g]=montarMega();state.mpN[g]=state.cur.n;salvarAnalise(g);
 }
+const ESTILO_TXT={conc:'Os jogos usam as 6 dezenas do Jogo 1 e mais 6 dezenas dos quadros (12 no total), dividindo 3 ou 4 dezenas com o Jogo 1. Se o sorteio cair nessas 12, aparecem várias quadras e quinas juntas.',esp:'Os jogos usam todas as dezenas dos quatro quadros e dois jogos nunca dividem mais de 3 dezenas. É o jeito de ter a maior chance de pelo menos uma quina.'};
+function estiloMega(){return (ls.get('es-estilo')==='esp')?'esp':'conc'}
+function poolConc(base){const g='mega',nt=notas(g),{cnt}=somaTres(g),mem=memMega(),r={};
+  const ex=range(1,60).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||mem[b]-mem[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,6);
+  return[...base,...ex]}
+function genMegaConc(qtd,base){
+  const g='mega',nt=notas(g),{cnt}=somaTres(g),bs=new Set(base),pool=poolConc(base),out=[],sets=[],use=Array(61).fill(0),keys=new Set([base.join()]);
+  const addSet=j=>{const h=new Uint8Array(61);j.forEach(v=>h[v]=1);sets.push(h)};addSet(base);
+  for(const lim of [4,5]){
+    while(out.length<qtd){
+      let best=null,bp=Infinity;
+      for(let a=0;a<500&&bp>0;a++){
+        const j=wperm(pool,v=>((bs.has(v)?2.6:1)+.6*cnt[v]+nt[v])/(1+.45*use[v])).slice(0,6).sort(num),key=j.join();
+        if(keys.has(key))continue;
+        const nb=j.filter(v=>bs.has(v)).length;if(nb<3||nb>4&&lim===4)continue;
+        let pen=2*(1-ajuste(g,j)),ok=true;
+        for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim){ok=false;break}if(ov===lim)pen+=.15}
+        if(!ok)continue;if(pen<bp){bp=pen;best=j}
+      }
+      if(!best)break;
+      out.push(best);keys.add(best.join());best.forEach(v=>use[v]++);addSet(best);
+    }
+  }
+  return out;
+}
 function genMega4(qtd,base){
+  if(estiloMega()==='conc')return genMegaConc(qtd,base);
   const g='mega',nt=notas(g),{cnt}=somaTres(g),mem=memMega(),out=[],sets=[],use=Array(61).fill(0),keys=new Set([base.join()]);
   const bs=new Set(base),pool=range(1,60).filter(v=>bs.has(v)||cnt[v]||mem[v]);
   const lim=pool.length>=16?3:4,addSet=j=>{const h=new Uint8Array(61);j.forEach(v=>h[v]=1);sets.push(h)};
@@ -1166,7 +1195,7 @@ function genMega4(qtd,base){
   }
   return out;
 }
-function notaAn(g){const c=CFG[g];if(g==='mega')return 'Análise dos '+AN_N.mega+' últimos concursos, contando com o sorteio escolhido. “Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> sorteia dezenas diferentes em cada quadro. <b>Os quatro quadros juntos</b> monta sozinho um jogo de 6 com pelo menos uma dezena de cada quadro; ele é o <b>Jogo 1</b> da aposta. <b>GERAR JOGO</b> sorteia de novo os quatro quadros. Escolha quantos jogos quer (de 1 a 180, contando o Jogo 1) e toque em <b>GERAR JOGOS</b>: os outros jogos partem do jogo base e das dezenas dos quatro quadros, sem repetir, e <b>dois jogos nunca dividem mais de 3 dezenas</b>. É o jeito matematicamente mais eficiente de espalhar a chance de quina: cada jogo novo soma chance de verdade. O <b>FECHAMENTO</b> usa o jogo base mais as dezenas extras dos quadros.';return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
+function notaAn(g){const c=CFG[g];if(g==='mega')return 'Análise dos '+AN_N.mega+' últimos concursos, contando com o sorteio escolhido. “Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> sorteia dezenas diferentes em cada quadro. <b>Os quatro quadros juntos</b> monta sozinho um jogo de 6 com pelo menos uma dezena de cada quadro; ele é o <b>Jogo 1</b> da aposta. <b>GERAR JOGO</b> sorteia de novo os quatro quadros. Escolha quantos jogos quer (de 1 a 180, contando o Jogo 1) e toque em <b>GERAR JOGOS</b>: os outros jogos partem do jogo base e das dezenas dos quatro quadros, sem repetir, conforme o <b>Estilo dos jogos</b>: <b>Concentrado no Jogo 1</b> usa 12 dezenas (as 6 do Jogo 1 e mais 6 dos quadros), e os acertos aparecem juntos quando o sorteio cai nelas; <b>Espalhado</b> usa todas as dezenas dos quadros e dois jogos nunca dividem mais de 3, o que dá a maior chance de pelo menos uma quina. O <b>FECHAMENTO</b> usa o jogo base mais as dezenas extras dos quadros.';return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
 function rotAnGo(){return state.g==='mega'?'GERAR JOGOS':'GERAR JOGO'}
 function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-tot').innerHTML=n?`Total de ${n} jogo${n>1?'s':''}<b>${brl(p*n)}</b>`:`Valor de 1 jogo<b>${brl(p)}</b>`}
 function renderAnalise(){
@@ -1195,6 +1224,8 @@ $('#mp-make').addEventListener('click',()=>{
   if(!state.st)return;const g=state.g;if(g==='mega'){autoMega(true);renderListas();renderAnalise();return}garantirTres(g);state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();renderAnalise();
 });
 $('#an-qtd').addEventListener('change',e=>qtdDe(e.target,AN_MAX));
+$('#an-estilo').value=estiloMega();$('#an-estilo-d').textContent=ESTILO_TXT[estiloMega()];
+$('#an-estilo').addEventListener('change',e=>{ls.set('es-estilo',e.target.value);$('#an-estilo-d').textContent=ESTILO_TXT[e.target.value];renderAnalise()});
 $('#an-go').addEventListener('click',()=>{
   if(!state.st)return;const g=state.g,q=qtdDe($('#an-qtd'),AN_MAX);
   garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();
@@ -1203,7 +1234,7 @@ $('#an-go').addEventListener('click',()=>{
     const jogos=g==='mega'?[state.mp[g],...genMega4(q-1,state.mp[g])]:genDoPool(g,q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
     $('#an-go').disabled=false;$('#an-go').textContent=rotAnGo();
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
-    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com as dezenas sorteadas nos quadros; toque em GERAR DEZENAS para sortear outras).`:g==='mega'?`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: o Jogo 1 é o dos quatro quadros${jogos.length>1?` e os outros ${jogos.length-1} partem dele, sem repetir e sem dois jogos dividirem mais de 3 dezenas`:''}. A conferência está logo abaixo.`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
+    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com as dezenas sorteadas nos quadros; toque em GERAR DEZENAS para sortear outras).`:g==='mega'?`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: o Jogo 1 é o dos quatro quadros${jogos.length>1?(estiloMega()==='conc'?` e os outros ${jogos.length-1} ficam concentrados nele (${poolConc(state.mp[g]).length} dezenas no total), sem repetir`:` e os outros ${jogos.length-1} partem dele, sem repetir e sem dois jogos dividirem mais de 3 dezenas`):''}. A conferência está logo abaixo.`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
     renderAnalise();preencherConcursos(true);conferirAnalise();
   },20);
 });
