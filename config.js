@@ -7,11 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.0.1",
+  versao: "2.1.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "Mega Sena: análise dos 25 últimos concursos. O jogo dos quatro quadros (Mais saíram, Menos saíram, Mais repetiram e Podem sair) é montado sozinho e entra na aposta como Jogo 1.",
+    "Mega Sena: os jogos gerados partem do jogo dos quatro quadros e dois jogos nunca dividem mais de 3 dezenas. O fechamento também usa esse jogo, e o Conferir jogos mostra na hora o que conferiu.",
     "Nova página para instalar o aplicativo no celular (Android e iPhone) e no computador, sem baixar arquivo.",
     "Versão 2.0: Mega Sena e LotoFácil com GERAR DEZENAS, Os três quadros juntos, fechamento e nova logomarca RCMsistemas."
   ],

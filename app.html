@@ -103,6 +103,9 @@ td.n,th.n{text-align:center}
 tr.win td{background:var(--soft)}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .lj{margin-top:12px;display:grid;gap:8px}
+body[data-g=loto] .so-mega{display:none}
+.conf.flash{animation:cfFlash 1.2s ease}
+@keyframes cfFlash{0%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
 .lj .btn{justify-self:start}
 .lj-out .balls{margin:0;gap:5px}
 .lj-out .note{margin:4px 0 0}
@@ -208,7 +211,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
     <div class="user"><span class="rcm" id="u-name"><b>RCM</b>sistemas</span><button class="tbtn" id="b-admin" hidden>Administração</button><button class="tbtn" id="b-inst" hidden>Instalar</button><button class="tbtn" id="b-out">Sair</button></div>
   </div>
   <h1>Aplicativo Estratégia e Sorte</h1>
-  <p>Análise dos 15 últimos sorteios, gerador de jogos, teimosinhas e conferência.</p>
+  <p>Análise dos últimos sorteios, gerador de jogos, teimosinhas e conferência.</p>
   <div class="tabs" role="group" aria-label="Escolha o sorteio">
     <button class="tab" id="t-mega" aria-pressed="true"><small>Sorteio da</small><b>Mega Sena</b></button>
     <button class="tab" id="t-loto" aria-pressed="false"><small>Sorteio da</small><b>LotoFácil</b></button>
@@ -239,7 +242,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
     <h2 id="h-an">Entre os 15 últimos jogos, contando com esse sorteio</h2>
     <p class="lead" id="an-lead"></p>
     <div class="stats">
-      <div class="box"><h3>Números que mais saíram</h3><div class="chips" id="s-mais"></div></div>
+      <div class="box"><h3>Números que mais saíram</h3><div class="chips" id="s-mais"></div><div class="lj so-mega"><button class="btn ghost" data-lista="mais">GERAR DEZENAS</button><div class="lj-out" id="lj-mais"></div></div></div>
       <div class="box"><h3>Números que menos saíram</h3><div class="chips" id="s-menos"></div><div class="lj"><button class="btn ghost" data-lista="menos">Gerar jogo</button><div class="lj-out" id="lj-menos"></div></div></div>
       <div class="box"><h3>Números que mais repetiram</h3><div class="chips" id="s-rep"></div><div class="lj"><button class="btn ghost" data-lista="rept">Gerar jogo</button><div class="lj-out" id="lj-rept"></div></div></div>
       <div class="box"><h3>Números que podem sair</h3><div class="chips" id="s-pode"></div><div class="lj"><button class="btn ghost" data-lista="pode">Gerar jogo</button><div class="lj-out" id="lj-pode"></div></div></div>
@@ -282,7 +285,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 
   <section class="card" aria-labelledby="h-vol">
     <h2 id="h-vol">Volante: simule a sua estratégia</h2>
-    <p class="lead">A cor mostra quantas vezes cada número saiu nos 15 concursos. Toque nos números para montar o <b>Meu jogo</b>; eles ganham prioridade na hora de gerar.</p>
+    <p class="lead">A cor mostra quantas vezes cada número saiu nos <span id="vol-n">15</span> concursos. Toque nos números para montar o <b>Meu jogo</b>; eles ganham prioridade na hora de gerar.</p>
     <div class="vol">
       <div>
         <div class="grid" id="grid"></div>
@@ -408,7 +411,8 @@ const SEED={
 mega:[[3092,'29/11/2026','03 29 30 39 44 51'],[3091,'26/11/2026','04 19 22 23 28 37'],[3090,'24/11/2026','10 14 27 28 47 57'],[3089,'22/11/2026','17 18 27 36 58 59'],[3088,'19/11/2026','10 21 24 28 34 44'],[3087,'17/11/2026','06 10 23 25 48 50'],[3086,'15/11/2026','03 20 35 38 43 46'],[3085,'12/11/2026','10 27 29 37 39 59'],[3084,'10/11/2026','06 14 22 30 31 37'],[3083,'08/11/2026','22 25 29 37 46 54'],[3082,'06/11/2026','04 16 23 24 38 44'],[3081,'04/11/2026','10 17 42 43 57 59']],
 loto:[[3842,'30/11/2026','03 04 06 08 09 10 12 13 14 15 18 20 21 23 24'],[3841,'29/11/2026','03 04 05 08 10 12 13 14 16 17 18 21 22 23 25'],[3840,'27/11/2026','01 02 05 06 07 08 09 12 13 14 15 17 18 23 25'],[3839,'26/11/2026','01 03 04 05 07 08 09 10 12 14 15 18 19 21 24'],[3838,'25/11/2026','01 02 05 07 08 10 11 12 13 15 16 17 20 23 25'],[3837,'24/11/2026','03 04 05 07 08 10 11 14 16 17 20 22 23 24 25'],[3836,'23/11/2026','02 03 05 07 09 12 15 16 17 19 20 21 22 23 24'],[3835,'22/11/2026','02 03 04 05 09 10 12 13 15 16 17 18 19 21 22'],[3834,'19/11/2026','02 03 04 06 07 09 11 13 15 17 20 21 22 24 25'],[3833,'18/11/2026','02 03 04 07 08 11 13 15 16 17 18 19 20 22 24']]
 };
-const ANALISE=15; /* quantos concursos entram na análise */
+const ANALISE=15; /* LotoFácil: quantos concursos entram na análise */
+const AN_N={mega:25,loto:15}; /* Mega Sena: 25 últimos concursos; LotoFácil: 15 */
 const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -422,7 +426,9 @@ const weekday=s=>DIAS[new Date(dayN(s)*864e5).getUTCDay()];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const DB={mega:new Map(),loto:new Map()};
-const LISTAS={menos:'MENOS SAÍRAM',rept:'MAIS REPETIRAM',pode:'PODEM SAIR'};
+const LISTAS={mais:'MAIS SAÍRAM',menos:'MENOS SAÍRAM',rept:'MAIS REPETIRAM',pode:'PODEM SAIR'};
+/* quadros que entram no sorteio do jogo: Mega Sena usa os quatro, LotoFácil os três */
+const QUADROS={mega:['mais','menos','rept','pode'],loto:['menos','rept','pode']};
 const state={g:'mega',online:null,cur:null,last:[],st:null,mine:ls.get('es-mine')||{mega:[],loto:[]},ia:{mega:new Set(),loto:new Set()},games:{mega:[],loto:[]},qty:0,viewLatest:true,lj:{mega:{},loto:{}},tm:{mega:[],loto:[]},mp:{mega:null,loto:null},an:{mega:[],loto:[]}};
 
 function valid(g,x){const c=CFG[g];return x&&x.n>0&&!isNaN(dayN(x.date))&&x.d.length===c.pick&&new Set(x.d).size===c.pick&&x.d.every(v=>Number.isInteger(v)&&v>=1&&v<=c.max)}
@@ -514,11 +520,13 @@ async function load(n){
     if(m&&n>m.n){await load(m.n);state.next={n:m.n+1,pedido:n};renderRes();setStatus(`O concurso ${n} ainda não tem resultado divulgado. Mostrando o último disponível (${m.n}).`,true);return}
     setStatus(`Concurso ${n} da ${CFG[g].name} não encontrado. `+onlineNote(),true);return}
   state.next=null;
-  const prev=await Promise.all(range(1,ANALISE-1).map(i=>getDraw(g,n-i)));
+  const prev=await Promise.all(range(1,AN_N[g]-1).map(i=>getDraw(g,n-i)));
   if(g!==state.g)return;
   state.cur=x;state.last=[x,...prev.filter(Boolean)];
   {const m=dbMax(g);state.viewLatest=!m||x.n>=m.n}
   state.st=analyze(state.last);
+  /* Mega Sena: o jogo dos quatro quadros é montado sozinho a cada novo concurso (jogos já gerados ficam guardados para conferir) */
+  if(g==='mega'&&state.mpN.mega!==x.n&&!state.an.mega.length)autoMega(true);
   $('#f-num').value=x.n;$('#f-date').value=brToISO(x.date);
   if(!$('#c-num').value)$('#c-num').value=x.n;
   setStatus(onlineNote(),state.online!==true);
@@ -548,12 +556,13 @@ function renderAll(){renderRes();renderStats();renderGrid();renderMine();renderG
 function renderRes(){
   const x=state.cur;
   const nx=state.next;
-  const nextBox=nx?`<div class="next"><b>Próximo concurso: ${nx.n}</b><br>${nx.data?`O resultado de ${weekday(nx.data).toLowerCase()}, ${nx.data}, ainda não foi divulgado.`:'O resultado ainda não foi divulgado.'} A Caixa publica logo após o sorteio (por volta das 21h, horário de Brasília); toque em Atualizar resultados mais tarde. A análise abaixo usa os 15 últimos concursos já sorteados.</div>`:'';
+  const nextBox=nx?`<div class="next"><b>Próximo concurso: ${nx.n}</b><br>${nx.data?`O resultado de ${weekday(nx.data).toLowerCase()}, ${nx.data}, ainda não foi divulgado.`:'O resultado ainda não foi divulgado.'} A Caixa publica logo após o sorteio (por volta das 21h, horário de Brasília); toque em Atualizar resultados mais tarde. A análise abaixo usa os ${AN_N[state.g]} últimos concursos já sorteados.</div>`:'';
   $('#res').innerHTML=`${nextBox}<div class="d" style="margin-top:${nx?14:0}px">${nx?'ÚLTIMO RESULTADO':'DATA DO SORTEIO'}: ${weekday(x.date)}, <span>${x.date}</span></div><h3>RESULTADO DO CONCURSO <b>${x.n}</b></h3><div class="balls${x.d.length===15?' line':''}">${x.d.map(v=>ball(v)).join('')}</div>`;
 }
 function renderStats(){
   const s=state.st,L=state.last.length;
-  $('#an-lead').textContent=`Concursos ${state.last[L-1].n} a ${state.cur.n} da ${CFG[state.g].name}`+(L<ANALISE?` (só ${L} disponíveis; toque em Atualizar resultados com internet)`:'')+'.';
+  $('#h-an').textContent=`Entre os ${AN_N[state.g]} últimos jogos, contando com esse sorteio`;$('#vol-n').textContent=AN_N[state.g];
+  $('#an-lead').textContent=`Concursos ${state.last[L-1].n} a ${state.cur.n} da ${CFG[state.g].name}`+(L<AN_N[state.g]?` (só ${L} disponíveis; toque em Atualizar resultados com internet)`:'')+'.';
   $('#s-mais').innerHTML=s.mais.map(v=>chip(v,s.f[v]+'x')).join('');
   $('#s-menos').innerHTML=s.menos.map(v=>chip(v,s.f[v]+'x')).join('');
   $('#s-rep').innerHTML=s.rept.length?s.rept.map(v=>chip(v,s.rep[v]+'x')).join(''):'<span class="chip"><i>nenhum número saiu em concursos seguidos</i></span>';
@@ -585,7 +594,7 @@ function renderPerfil(){
     extra=`<li><span>Pontos esperados pelo modelo</span><span class="ok">${ep.toFixed(1).replace('.',',')} de 15</span></li>`;
     if(LF.bt)extra+=`<li><span>Teste real: análise aplicada aos últimos ${LF.bt.K} concursos, sem ver o resultado</span><span class="ok">média ${LF.bt.avg.toFixed(1).replace('.',',')} · melhor ${LF.bt.max}</span></li>`;
     extra+=`<li><span>Concursos usados na análise</span><span>${a.D}${lfBusy?' (buscando mais…)':''}</span></li>`}}
-  el.innerHTML=`<h4>Perfil do seu jogo <span>Força estatística ${f}/100</span></h4><div class="bar10"><span style="width:${f}%"></span></div><ul>${extra}${rows.map(r=>{const t=tag(r);return `<li><span>${r[0]}: <b>${r[1]}</b> <i>(ideal ${r[2]===r[3]?r[2]:r[2]+' a '+r[3]})</i></span><span class="${t[0]}">${t[1]}</span></li>`}).join('')}</ul><p class="note">O perfil compara o jogo com o padrão dos sorteios reais e com os 15 últimos concursos. No sorteio, todo jogo tem a mesma chance: a análise ajuda a montar jogos equilibrados, sem garantia de acerto.</p>`;
+  el.innerHTML=`<h4>Perfil do seu jogo <span>Força estatística ${f}/100</span></h4><div class="bar10"><span style="width:${f}%"></span></div><ul>${extra}${rows.map(r=>{const t=tag(r);return `<li><span>${r[0]}: <b>${r[1]}</b> <i>(ideal ${r[2]===r[3]?r[2]:r[2]+' a '+r[3]})</i></span><span class="${t[0]}">${t[1]}</span></li>`}).join('')}</ul><p class="note">O perfil compara o jogo com o padrão dos sorteios reais e com os ${AN_N[state.g]} últimos concursos. No sorteio, todo jogo tem a mesma chance: a análise ajuda a montar jogos equilibrados, sem garantia de acerto.</p>`;
 }
 function renderGames(){
   const g=state.g,c=CFG[g],games=state.games[g];
@@ -794,7 +803,7 @@ function renderConf(tab,sum,g,x,rows){
   const ini=state.last.length?state.last[state.last.length-1].n:0,naAnalise=state.cur&&x.n>=ini&&x.n<=state.cur.n;
   sum.className='status';
   sum.innerHTML=`<b>Concurso ${x.n||'digitado'}${x.date?` — sorteio de ${dataSorteio(x)}`:''}</b>: ${wins} de ${rows.length} jogo${rows.length>1?'s':''} premiado${wins===1?'':'s'}`+(g==='mega'?' (quadra, quina ou sena).':' (11 a 15 pontos).')
-    +(naAnalise?'<span class="simul">Simulação: este concurso faz parte dos 15 concursos analisados para montar os jogos. O teste de verdade é o próximo sorteio.</span>':'');
+    +(naAnalise?`<span class="simul">Simulação: este concurso faz parte dos ${AN_N[g]} concursos analisados para montar os jogos, como se a aposta tivesse sido feita no dia deste sorteio. O teste de verdade é o próximo sorteio.</span>`:'');
 }
 function preencherConcursos(forcar){
   if(!state.cur)return;
@@ -947,7 +956,7 @@ function montarDe(g,lista,evitar){
 }
 function renderListas(){
   const g=state.g,c=CFG[g];
-  for(const k in LISTAS){const el=$('#lj-'+k),j=state.lj[g][k];if(!el)continue;
+  for(const k of QUADROS[g]){const el=$('#lj-'+k),j=state.lj[g][k];if(!el)continue;
     if(!j){el.innerHTML='';continue}
     const base=state.st[k],daLista=j.filter(v=>base.includes(v)).length;
     el.innerHTML=`<div class="balls">${j.map(v=>ball(v,'sm'+(base.includes(v)?'':' off'))).join('')}</div><p class="note">${daLista} de ${c.pick} números vêm da lista${daLista<c.pick?'; os em cinza foram completados pela análise':''}. Força estatística ${forca(g,j)}/100.</p>`}
@@ -956,6 +965,7 @@ document.querySelectorAll('[data-lista]').forEach(b=>b.addEventListener('click',
   if(!state.st)return;const g=state.g,k=b.dataset.lista,lista=state.st[k];
   if(!lista||!lista.length){$('#lj-'+k).innerHTML='<p class="note">Este quadro está vazio nos concursos analisados.</p>';return}
   state.lj[g][k]=montarDe(g,lista,state.lj[g][k]);
+  if(g==='mega'){garantirTres(g);state.mp[g]=montarMega();state.mpN[g]=state.cur.n}
   salvarAnalise(g);renderListas();renderAnalise();
 }));
 
@@ -1071,14 +1081,15 @@ $('#tm-cnum').addEventListener('keydown',e=>{if(e.key==='Enter')conferirTeimo()}
    GERAR DEZENAS sorteia dezenas em cada quadro; GERAR JOGO soma os três
    sorteios num jogo; a quantidade escolhida gera jogos só com essas dezenas. */
 const AN_MAX=180;
-{const a=ls.get('es-an');if(a)for(const g of ['mega','loto'])if(a[g]){state.an[g]=a[g].jogos||[];state.mp[g]=a[g].base||null;state.lj[g]=a[g].lj||{}}
+state.mpN={mega:0,loto:0};
+{const a=ls.get('es-an');if(a)for(const g of ['mega','loto'])if(a[g]){state.an[g]=a[g].jogos||[];state.mp[g]=a[g].base||null;state.lj[g]=a[g].lj||{};state.mpN[g]=a[g].mpN||a[g].n||0}
  const jg=ls.get('es-jogos');if(jg)for(const g of ['mega','loto'])if(Array.isArray(jg[g]))state.games[g]=jg[g]}
-function salvarAnalise(g){const a=ls.get('es-an')||{};a[g]={n:state.cur?state.cur.n:0,base:state.mp[g],jogos:state.an[g],lj:state.lj[g]};ls.set('es-an',a)}
+function salvarAnalise(g){const a=ls.get('es-an')||{};a[g]={n:state.cur?state.cur.n:0,mpN:state.mpN[g],base:state.mp[g],jogos:state.an[g],lj:state.lj[g]};ls.set('es-an',a)}
 function salvarJogos(g){const a=ls.get('es-jogos')||{};a[g]=state.games[g];ls.set('es-jogos',a)}
 /* nota 0..1 de cada dezena pela análise (LotoFácil: modelo calibrado; Mega: frequência + atraso) */
 function notas(g){const q=g==='loto'?lfAtual().q:state.st.sc,v=range(1,CFG[g].max).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v),o=Array(CFG[g].max+1).fill(0);for(let n=1;n<=CFG[g].max;n++)o[n]=(q[n]-lo)/Math.max(1e-9,hi-lo);return o}
-function garantirTres(g){for(const k of ['menos','rept','pode'])if(!state.lj[g][k]&&state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k])}
-function somaTres(g){const cnt=Array(CFG[g].max+1).fill(0);for(const k of ['menos','rept','pode']){const j=state.lj[g][k];if(j)j.forEach(v=>cnt[v]++)}
+function garantirTres(g){for(const k of QUADROS[g])if(!state.lj[g][k]&&state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k])}
+function somaTres(g){const cnt=Array(CFG[g].max+1).fill(0);for(const k of QUADROS[g]){const j=state.lj[g][k];if(j)j.forEach(v=>cnt[v]++)}
   return{cnt,pool:range(1,CFG[g].max).filter(v=>cnt[v])}}
 function jogoSoma(g){const{cnt,pool}=somaTres(g),nt=notas(g),k=CFG[g].pick;
   if(pool.length<=k){const falta=range(1,CFG[g].max).filter(v=>!cnt[v]).sort((a,b)=>nt[b]-nt[a]);return[...pool,...falta].slice(0,k).sort(num)}
@@ -1105,29 +1116,83 @@ function genDoPool(g,qtd,evitar){
   }
   return out;
 }
-function notaAn(g){const c=CFG[g];return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
-function rotAnGo(){return 'GERAR JOGO'}
+/* ===== MEGA SENA: Os quatro quadros juntos =====
+   Jogo base: sorteio entre as dezenas sorteadas nos quatro quadros
+   (Mais saíram, Menos saíram, Mais repetiram e Podem sair), com pelo menos
+   uma dezena de cada quadro. É montado sozinho e entra na aposta como Jogo 1.
+   Jogos gerados: partem do jogo base e das dezenas dos quatro quadros.
+   Regra de ouro para a quina: dois jogos nunca dividem mais de 3 dezenas.
+   Assim nenhum par de jogos "gasta" a mesma quina, e cada jogo novo soma
+   chance de verdade (é o máximo matemático para a quantidade de jogos). */
+function memMega(){const s=state.st,mem=Array(61).fill(0);for(const k of QUADROS.mega)(s[k]||[]).forEach(v=>mem[v]++);return mem}
+function montarMega(){
+  const g='mega',nt=notas(g),{cnt}=somaTres(g),mem=memMega(),cand=[];
+  const wf=v=>(1+cnt[v])*(1+cnt[v])*(.6+nt[v])*(1+.25*mem[v]);
+  for(let t=0;t<160;t++){
+    const j=[];
+    for(const k of QUADROS.mega){const src=(state.lj[g][k]||[]).filter(v=>!j.includes(v));if(src.length)j.push(wperm(src,wf)[0])}
+    const pool=range(1,60).filter(v=>!j.includes(v)&&(cnt[v]||mem[v]));
+    j.push(...wperm(pool,wf).slice(0,6-j.length));
+    if(j.length<6)j.push(...wperm(range(1,60).filter(v=>!j.includes(v)),v=>.3+nt[v]).slice(0,6-j.length));
+    j.sort(num);const sc=ajuste(g,j)+.25*j.reduce((a,v)=>a+cnt[v],0)/6+.15*j.reduce((a,v)=>a+nt[v],0)/6;
+    if(!cand.some(c=>c[1].join()===j.join()))cand.push([sc,j]);
+  }
+  cand.sort((a,b)=>b[0]-a[0]);
+  return cand[Math.floor(Math.random()*Math.min(8,cand.length))][1];
+}
+function autoMega(novo){
+  const g='mega';if(!state.st)return;
+  if(novo)for(const k of QUADROS.mega)if(state.st[k].length)state.lj[g][k]=montarDe(g,state.st[k],state.lj[g][k]);
+  garantirTres(g);state.mp[g]=montarMega();state.mpN[g]=state.cur.n;salvarAnalise(g);
+}
+function genMega4(qtd,base){
+  const g='mega',nt=notas(g),{cnt}=somaTres(g),mem=memMega(),out=[],sets=[],use=Array(61).fill(0),keys=new Set([base.join()]);
+  const bs=new Set(base),pool=range(1,60).filter(v=>bs.has(v)||cnt[v]||mem[v]);
+  const lim=pool.length>=16?3:4,addSet=j=>{const h=new Uint8Array(61);j.forEach(v=>h[v]=1);sets.push(h)};
+  addSet(base);base.forEach(v=>use[v]++);
+  for(let k=0;k<qtd;k++){
+    let best=null,bp=Infinity;const tent=qtd>60?220:420;
+    for(let a=0;a<tent&&bp>0;a++){
+      const j=wperm(pool,v=>((bs.has(v)?3.2:1)+.9*cnt[v]+.35*mem[v]+nt[v])/(1+.55*use[v])).slice(0,6).sort(num),key=j.join();
+      if(keys.has(key))continue;
+      let pen=2.5*(1-ajuste(g,j)),ok=true;
+      for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim){ok=false;break}if(ov===lim)pen+=.25;else if(ov===2)pen+=.05}
+      if(!ok)continue;
+      const nb=j.filter(v=>bs.has(v)).length;if(nb<1)pen+=1.2;
+      if(pen<bp){bp=pen;best=j}
+    }
+    if(!best)break;
+    out.push(best);keys.add(best.join());best.forEach(v=>use[v]++);addSet(best);
+  }
+  return out;
+}
+function notaAn(g){const c=CFG[g];if(g==='mega')return 'Análise dos '+AN_N.mega+' últimos concursos, contando com o sorteio escolhido. “Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> sorteia dezenas diferentes em cada quadro. <b>Os quatro quadros juntos</b> monta sozinho um jogo de 6 com pelo menos uma dezena de cada quadro; ele é o <b>Jogo 1</b> da aposta. <b>GERAR JOGO</b> sorteia de novo os quatro quadros. Escolha quantos jogos quer (de 1 a 180, contando o Jogo 1) e toque em <b>GERAR JOGOS</b>: os outros jogos partem do jogo base e das dezenas dos quatro quadros, sem repetir, e <b>dois jogos nunca dividem mais de 3 dezenas</b>. É o jeito matematicamente mais eficiente de espalhar a chance de quina: cada jogo novo soma chance de verdade. O <b>FECHAMENTO</b> usa o jogo base mais as dezenas extras dos quadros.';return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
+function rotAnGo(){return state.g==='mega'?'GERAR JOGOS':'GERAR JOGO'}
 function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-tot').innerHTML=n?`Total de ${n} jogo${n>1?'s':''}<b>${brl(p*n)}</b>`:`Valor de 1 jogo<b>${brl(p)}</b>`}
 function renderAnalise(){
   const g=state.g,c=CFG[g];if(!state.st)return;
   const base=state.mp[g],lj=state.lj[g];
   document.querySelectorAll('[data-lista]').forEach(b=>b.textContent='GERAR DEZENAS');
-  $('#mp-h').textContent='Os três quadros juntos';
+  const mg=g==='mega';
+  if(mg&&!state.mp.mega)autoMega(false);
+  $('#mp-h').textContent=mg?'Os quatro quadros juntos':'Os três quadros juntos';
   $('#mp-make').textContent='GERAR JOGO';
   $('#cf-h').textContent='CONFERIDOR DE JOGOS';
   $('#an-note').innerHTML=notaAn(g);
   if(!$('#an-go').disabled)$('#an-go').textContent=rotAnGo();
   feMontar();
-  $('#mp-info').textContent=base?(()=>{const{cnt}=somaTres(g),n3=base.filter(v=>cnt[v]===3).length,n2=base.filter(v=>cnt[v]===2).length,n1=base.filter(v=>cnt[v]===1).length,rest=c.pick-n3-n2-n1;return `Jogo de ${c.pick} dezenas somadas dos três sorteios: ${n3} saíram nos 3 quadros, ${n2} em 2 e ${n1} em 1${rest?' ('+rest+' completada'+(rest>1?'s':'')+' pela análise)':''}. Força estatística ${forca(g,base)}/100.`})()
+  const base2=state.mp[g];
+  if(mg)$('#mp-info').textContent=base2?(()=>{const{cnt}=somaTres(g),de=QUADROS.mega.filter(k=>(state.lj.mega[k]||[]).some(v=>base2.includes(v))).length;return `Jogo base de 6 dezenas, sorteado entre as dezenas dos quatro quadros (${de} de 4 quadros representados; ${base2.filter(v=>cnt[v]>1).length} dezena(s) saíram em mais de um quadro). Ele entra na aposta como Jogo 1. Força estatística ${forca(g,base2)}/100.`})():'';
+  else $('#mp-info').textContent=base?(()=>{const{cnt}=somaTres(g),n3=base.filter(v=>cnt[v]===3).length,n2=base.filter(v=>cnt[v]===2).length,n1=base.filter(v=>cnt[v]===1).length,rest=c.pick-n3-n2-n1;return `Jogo de ${c.pick} dezenas somadas dos três sorteios: ${n3} saíram nos 3 quadros, ${n2} em 2 e ${n1} em 1${rest?' ('+rest+' completada'+(rest>1?'s':'')+' pela análise)':''}. Força estatística ${forca(g,base)}/100.`})()
     :`Toque em GERAR DEZENAS nos três quadros (Menos saíram${lj.menos?' ✔':''}, Mais repetiram${lj.rept?' ✔':''}, Podem sair${lj.pode?' ✔':''}) e depois em GERAR JOGO: as dezenas sorteadas são somadas num jogo de ${c.pick}.`;
   $('#mp-base').innerHTML=base?base.map(v=>ball(v,'sm')).join(''):'';
   const jogos=state.an[g];
-  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?'<p class="note">Em cor cheia: dezenas do jogo de Os três quadros juntos. Em cinza: as outras dezenas usadas.</p>':'')
-    :`<p class="empty">${base?'E':'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGO.</p>`;
+  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>JOGO ${i+1}${mg&&i===0&&base&&j.join()===base.join()?' ★':''}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?`<p class="note">${mg?'★ Jogo 1: o jogo de Os quatro quadros juntos. ':''}Em cor cheia: dezenas do jogo de ${mg?'Os quatro quadros juntos':'Os três quadros juntos'}. Em cinza: as outras dezenas usadas.</p>`:'')
+    :(mg?`<p class="empty">Escolha quantos jogos quer (de 1 a ${AN_MAX}, contando o jogo dos quatro quadros) e toque em GERAR JOGOS.</p>`:`<p class="empty">${base?'E':'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGO.</p>`);
   renderAnTotal();
 }
 $('#mp-make').addEventListener('click',()=>{
-  if(!state.st)return;const g=state.g;garantirTres(g);state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();renderAnalise();
+  if(!state.st)return;const g=state.g;if(g==='mega'){autoMega(true);renderListas();renderAnalise();return}garantirTres(g);state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();renderAnalise();
 });
 $('#an-qtd').addEventListener('change',e=>qtdDe(e.target,AN_MAX));
 $('#an-go').addEventListener('click',()=>{
@@ -1135,41 +1200,53 @@ $('#an-go').addEventListener('click',()=>{
   garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);salvarAnalise(g);renderListas();
   $('#an-go').disabled=true;$('#an-go').textContent='GERANDO…';
   setTimeout(()=>{
-    const jogos=genDoPool(g,q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
+    const jogos=g==='mega'?[state.mp[g],...genMega4(q-1,state.mp[g])]:genDoPool(g,q,[state.mp[g]]);state.an[g]=jogos;salvarAnalise(g);
     $('#an-go').disabled=false;$('#an-go').textContent=rotAnGo();
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
-    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com as dezenas sorteadas nos três quadros; toque em GERAR DEZENAS para sortear outras).`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
+    $('#an-msg').textContent=jogos.length<q?`Foram gerados ${jogos.length} jogos diferentes (o máximo possível com as dezenas sorteadas nos quadros; toque em GERAR DEZENAS para sortear outras).`:g==='mega'?`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: o Jogo 1 é o dos quatro quadros${jogos.length>1?` e os outros ${jogos.length-1} partem dele, sem repetir e sem dois jogos dividirem mais de 3 dezenas`:''}. A conferência está logo abaixo.`:`${jogos.length} jogo${jogos.length>1?'s':''} gerado${jogos.length>1?'s':''}, sem repetir nenhum.`;
     renderAnalise();preencherConcursos(true);conferirAnalise();
   },20);
 });
 $('#an-clear').addEventListener('click',()=>{const g=state.g;state.an[g]=[];salvarAnalise(g);$('#an-msg').textContent='Jogos apagados.';$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise()});
 $('#an-copy').addEventListener('click',async()=>{
   const g=state.g,lines=[];
-  if(state.mp[g])lines.push('Os três quadros juntos: '+state.mp[g].map(pad).join(' '));
+  if(state.mp[g]&&g!=='mega')lines.push('Os três quadros juntos: '+state.mp[g].map(pad).join(' '));
+  if(g==='mega'&&state.mp[g]&&!state.an[g].length)lines.push('Os quatro quadros juntos: '+state.mp[g].map(pad).join(' '));
   state.an[g].forEach((j,i)=>lines.push(`Jogo ${i+1}: `+j.map(pad).join(' ')));
   if(!lines.length)return;
-  const txt=`${CFG[g].name} — Os três quadros juntos — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
+  const txt=`${CFG[g].name} — ${g==='mega'?'Os quatro quadros juntos':'Os três quadros juntos'} — Aplicativo Estratégia e Sorte\n`+lines.join('\n');
   try{await navigator.clipboard.writeText(txt);$('#an-copy').textContent='Copiado!'}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('#an-copy').textContent='Copiado!'}catch(_){$('#an-copy').textContent='Não foi possível copiar'}t.remove()}
   setTimeout(()=>$('#an-copy').textContent='Copiar jogos',1800);
 });
-async function conferirAnalise(){
-  const sum=$('#an-csum');try{await conferirAnalise0()}catch(e){sum.className='status warn';sum.textContent='Não foi possível conferir agora ('+(e&&e.message||e)+'). Toque em Atualizar resultados e tente de novo.'}
-  sum.scrollIntoView({behavior:'smooth',block:'nearest'});
+async function conferirAnalise(ev){
+  const sum=$('#an-csum'),bt=$('#an-chk');
+  if(ev){const v=$('#an-cnum');if(!(+v.value>0)&&state.cur){v.value=state.cur.n;v.dataset.auto='1'}bt.disabled=true;bt.textContent='Conferindo…'}
+  try{await conferirAnalise0()}catch(e){sum.className='status warn';sum.textContent='Não foi possível conferir agora ('+(e&&e.message||e)+'). Toque em Atualizar resultados e tente de novo.'}
+  if(ev){bt.disabled=false;bt.textContent='Conferido ✔';setTimeout(()=>bt.textContent='Conferir jogos',1800);sum.scrollIntoView({behavior:'smooth',block:'start'})}
+  else sum.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 async function conferirAnalise0(){
   const g=state.g,n=+$('#an-cnum').value,sum=$('#an-csum');
   if(!(n>0)){sum.className='status warn';sum.textContent='Digite o número do concurso.';return}
   const rows=[];
-  for(const k in LISTAS){const j=state.lj[g][k];if(j)rows.push(['Quadro '+LISTAS[k].toLowerCase(),j])}
+  if(g==='mega'){
+    const b=state.mp[g]?state.mp[g].join():'';
+    state.an[g].forEach((j,i)=>rows.push(['Jogo '+(i+1)+(i===0&&j.join()===b?' (quatro quadros)':''),j]));
+    if(!rows.length&&state.mp[g])rows.push(['Os quatro quadros juntos',state.mp[g]]);
+  }else{
+  for(const k of QUADROS[g]){const j=state.lj[g][k];if(j)rows.push(['Quadro '+LISTAS[k].toLowerCase(),j])}
   if(state.mp[g])rows.push(['Os três quadros juntos',state.mp[g]]);
   state.an[g].forEach((j,i)=>rows.push(['Jogo '+(i+1),j]));
+  }
   if(!rows.length){sum.className='status warn';sum.textContent='Gere jogos neste painel para conferir.';$('#an-ctab').innerHTML='';return}
   sum.className='status';sum.textContent='Buscando concurso '+n+'…';
   const x=await getDraw(g,n);if(g!==state.g)return;
   if(!x){sum.className='status warn';sum.textContent=`O resultado do concurso ${n} ainda não está disponível. Tente de novo depois do sorteio (com internet).`;$('#an-ctab').innerHTML='';return}
   mostrarData('an');renderConf($('#an-ctab'),sum,g,x,rows);
+  const hr=new Date().toLocaleTimeString('pt-BR');sum.insertAdjacentHTML('afterbegin',`<span class="pill" style="margin-right:8px">✔ ${rows.length} jogo${rows.length>1?'s':''} conferido${rows.length>1?'s':''} às ${hr}</span>`);
+  const tb=$('#an-ctab');tb.classList.remove('flash');void tb.offsetWidth;tb.classList.add('flash');
 }
-$('#an-chk').addEventListener('click',conferirAnalise);
+$('#an-chk').addEventListener('click',e=>conferirAnalise(e));
 $('#tm-clear').addEventListener('click',()=>{const g=state.g;state.tm[g]=[];const t=ls.get('es-tm')||{};delete t[g];ls.set('es-tm',t);state.tmInfo[g]=null;$('#tm-msg').textContent='Jogos teimosinhos apagados.';$('#tm-ctab').innerHTML='';$('#tm-csum').textContent='';renderTeimo()});
 
 /* ===== FECHAMENTO (garantia matemática) — Mega Sena e LotoFácil =====
@@ -1191,7 +1268,7 @@ function feMontar(){
   const g=state.g;if(feJogoMontado===g)return feChave()&&fePrevia();feJogoMontado=g;const o=FE_OPC[g];
   $('#fe-n').innerHTML=o.n.map(n=>`<option value="${n}"${n===o.nDef?' selected':''}>${n} dezenas</option>`).join('');
   $('#fe-t').innerHTML=o.t.map(([t,nm])=>`<option value="${t}"${t===o.tDef?' selected':''}>${nm}</option>`).join('');
-  $('#fe-lead').innerHTML=`Usa as ${CFG[g].pick} dezenas de <b>Os três quadros juntos</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as ${CFG[g].pick} dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz o prêmio garantido. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.`;
+  $('#fe-lead').innerHTML=`Usa as ${CFG[g].pick} dezenas de <b>${g==='mega'?'Os quatro quadros juntos':'Os três quadros juntos'}</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as ${CFG[g].pick} dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz o prêmio garantido. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.`;
   $('#fe-info').textContent='';$('#fe-dz').innerHTML='';fePrevia();
 }
 function feChave(){const g=state.g,tab=FE_OPC[g].tab();let n=+$('#fe-n').value,t=+$('#fe-t').value;
@@ -1199,13 +1276,13 @@ function feChave(){const g=state.g,tab=FE_OPC[g].tab();let n=+$('#fe-n').value,t
 function fePrevia(){
   const g=state.g,tab=FE_OPC[g].tab(),k=feChave(),f=tab[k],[n,t]=k.split('-').map(Number),q=(f.e||f.j).length,p=preco(g);
   [...$('#fe-t').options].forEach(o=>o.disabled=!tab[n+'-'+o.value]);
-  $('#fe-prev').innerHTML=`${n} dezenas com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''}</b> (${brl(q*p)}).`+(g==='loto'&&n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':'');
+  $('#fe-prev').innerHTML=g==='mega'?`${n} dezenas (as 6 do jogo base + ${n-6} extras dos quadros) com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''} do fechamento + o jogo dos quatro quadros</b> (até ${brl((q+1)*p)}).`:`${n} dezenas com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''}</b> (${brl(q*p)}).`+(g==='loto'&&n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':'');
   return true;
 }
 function dezenasFechamento(g,n){
   garantirTres(g);if(!state.mp[g])state.mp[g]=jogoSoma(g);
-  const base=[...state.mp[g]],{cnt}=somaTres(g),nt=notas(g),r={};
-  const extras=range(1,CFG[g].max).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,n-CFG[g].pick);
+  const base=[...state.mp[g]],{cnt}=somaTres(g),nt=notas(g),r={},mem=g==='mega'?memMega():Array(CFG[g].max+1).fill(0);
+  const extras=range(1,CFG[g].max).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||mem[b]-mem[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,n-CFG[g].pick);
   return{base,extras,todas:[...base,...extras]};
 }
 const comb=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
@@ -1216,13 +1293,15 @@ $('#fe-go').addEventListener('click',()=>{
   const g=state.g,c=CFG[g],tab=FE_OPC[g].tab(),k=feChave(),f=tab[k],[n,t]=k.split('-').map(Number);
   const{base,extras,todas}=dezenasFechamento(g,n);
   const pos=wperm(todas,()=>1);
-  const jogos=g==='loto'?f.e.map(ex=>pos.filter((v,i)=>!ex.includes(i)).sort(num)):f.j.map(inc=>inc.map(i=>pos[i]).sort(num));
+  let jogos=g==='loto'?f.e.map(ex=>pos.filter((v,i)=>!ex.includes(i)).sort(num)):f.j.map(inc=>inc.map(i=>pos[i]).sort(num));
+  const qf=jogos.length;
+  if(g==='mega'){const bk=[...base].sort(num).join();jogos=[[...base].sort(num),...jogos.filter(j=>j.join()!==bk)]}
   state.an[g]=jogos;salvarAnalise(g);
   const q=jogos.length,p=preco(g),dentro=TOTAL[g]/comb(n,c.pick);
   $('#fe-dz').innerHTML=[...todas].sort(num).map(v=>ball(v,'sm'+(extras.includes(v)?' x':''))).join('');
   const linhas=FE_OPC[g].mostra.map(([tt,nm])=>{const pf=f['p'+tt],pe=1/(1-Math.pow(1-P1[g][tt],q));return `• Chance real de ${nm}: <b>${um(pf)}</b>. Com ${q} jogos comuns bem espalhados: ${um(pe)}.<br>`}).join('');
   $('#fe-info').className='status';
-  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${nomeT(g,t)}: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b> As dezenas com contorno tracejado são as extras.<br>`+
+  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${nomeT(g,t)}: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b>${g==='mega'&&q>qf?' O Jogo 1 é o dos quatro quadros e os outros '+qf+' são o fechamento.':''} As dezenas com contorno tracejado são as extras, tiradas dos quatro quadros.<br>`+
     `• A garantia vale se as ${c.pick} sorteadas estiverem entre estas ${n} dezenas: chance de ${um(dentro)}.<br>`+linhas+
     `• Pelo mesmo valor, o fechamento troca um pouco de chance pela garantia. Nenhum método muda a chance de cada jogo: ${um(TOTAL[g])} de acertar ${g==='loto'?'os 15 pontos':'a sena'}.`;
   $('#an-msg').className='status';$('#an-msg').textContent=`Fechamento gerado: ${q} jogo${q>1?'s':''}. A conferência está logo abaixo.`;
@@ -1238,7 +1317,7 @@ async function autoAtualizar(){
   const L=await fetchLatest(g);
   if(!L||g!==state.g||L.n<=antes||!state.viewLatest)return;
   await load(L.n);
-  setStatus(`Novo resultado: concurso ${L.n}, de ${L.date}. A análise dos 15 últimos foi atualizada.`);
+  setStatus(`Novo resultado: concurso ${L.n}, de ${L.date}. A análise dos ${AN_N[g]} últimos foi atualizada.`);
 }
 setInterval(autoAtualizar,5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoAtualizar()});
