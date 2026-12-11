@@ -7,11 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.1.1",
+  versao: "2.2.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "LotoFácil: análise dos 25 últimos concursos, com soma e ímpares/pares de cada concurso.",
+    "LotoFácil: novo quadro com Dezenas criadas, Minhas dezenas, MEU JOGO e GERAR JOGOS (1 a 180). Todo jogo gerado tem soma de 150 a 210, 9 ímpares e 6 pares.",
     "Mega Sena: novo Estilo dos jogos. Concentrado no Jogo 1 (12 dezenas, os acertos aparecem juntos) ou Espalhado (maior chance de pelo menos uma quina).",
     "Mega Sena: análise dos 25 últimos concursos. O jogo dos quatro quadros (Mais saíram, Menos saíram, Mais repetiram e Podem sair) é montado sozinho e entra na aposta como Jogo 1.",
     "Mega Sena: os jogos gerados partem do jogo dos quatro quadros e dois jogos nunca dividem mais de 3 dezenas. O fechamento também usa esse jogo, e o Conferir jogos mostra na hora o que conferiu.",
