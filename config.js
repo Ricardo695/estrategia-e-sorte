@@ -7,11 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.2.0",
+  versao: "2.3.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "LotoFácil: o quadro novo fica no lugar dos quatro quadros. As Dezenas criadas já juntam toda a análise, e o melhor padrão de ímpares e pares muda sozinho a cada sorteio.",
+    "LotoFácil: Minhas dezenas pulam sozinhas para a próxima, o conferidor mostra o valor dos prêmios e o novo botão abre o site oficial da Caixa para apostar.",
     "LotoFácil: análise dos 25 últimos concursos, com soma e ímpares/pares de cada concurso.",
     "LotoFácil: novo quadro com Dezenas criadas, Minhas dezenas, MEU JOGO e GERAR JOGOS (1 a 180). Todo jogo gerado tem soma de 150 a 210, 9 ímpares e 6 pares.",
     "Mega Sena: novo Estilo dos jogos. Concentrado no Jogo 1 (12 dezenas, os acertos aparecem juntos) ou Espalhado (maior chance de pelo menos uma quina).",
