@@ -116,6 +116,9 @@ body[data-g=mega] .so-loto{display:none}
 .lfline input{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid var(--acc);text-align:center;font-weight:700;font-size:15px;background:var(--bg);color:var(--ink);padding:0;margin:0 auto}
 .lfline input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--bg))}
 .lfmini{margin-top:6px;gap:16px}
+#lf-palpite .ball{cursor:pointer;background:#e8c300;color:#3a2f00;border:0}
+#lf-palpite .ball.usada{background:var(--soft);color:var(--mute);outline:2px dashed #e8c300}
+#lf-palpite .ball:focus-visible{outline:3px solid var(--red)}
 @media (max-width:640px){.lfgrid{grid-template-columns:1fr}.lfline{grid-template-columns:repeat(8,1fr)}}
 .conf.flash{animation:cfFlash 1.2s ease}
 @keyframes cfFlash{0%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
@@ -288,9 +291,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <div class="lfgrid">
         <span class="lfl">Quantidade de repetição das dezenas</span><div class="lfline" id="lf-rep"></div>
         <span class="lfl">Dezenas criadas</span><div class="lfline" id="lf-criadas"></div>
+        <span class="lfl">Palpite inteligente<small style="display:block;font-weight:400">toque para passar</small></span><div class="lfline" id="lf-palpite"></div>
         <span class="lfl">Minhas dezenas</span><div class="lfline" id="lf-minhas"></div>
       </div>
-      <div class="row lfmini"><button class="lnk" type="button" id="lf-outras">Criar outras dezenas</button><button class="lnk" type="button" id="lf-limpa-minhas">Apagar minhas dezenas</button></div>
+      <div class="row lfmini"><button class="lnk" type="button" id="lf-outras">Criar outras dezenas</button><button class="lnk" type="button" id="lf-pal-todo">Passar todo o palpite para Minhas dezenas</button><button class="lnk" type="button" id="lf-limpa-minhas">Apagar minhas dezenas</button></div>
+      <p class="note" id="lf-palinfo"></p>
       <p class="note" id="lf-info"></p>
       <div class="status" id="lf-perfil"></div>
     </div>
@@ -825,7 +830,7 @@ async function lfPrefetch(){
   if(lfBusy||state.g!=='loto'||!state.cur)return;lfBusy=true;
   const n0=state.cur.n,falta=[];for(let n=n0;n>n0-LF.quer&&n>0;n--)if(!DB.loto.has(n))falta.push(n);
   for(let i=0;i<falta.length&&state.g==='loto';i+=6)await Promise.all(falta.slice(i,i+6).map(n=>fetchDraw('loto',n)));
-  lfBusy=false;if(state.g==='loto'){LF.key='';renderPerfil();if(state.st&&!(state.an.loto.length>1)){lfCriar();renderLoto()}}
+  lfBusy=false;if(state.g==='loto'){LF.key='';renderPerfil();if(state.st){if(!(state.an.loto.length>1))lfCriar();renderLoto()}}
 }
 
 function renderCheckBoxes(keep){
@@ -1257,6 +1262,7 @@ function lfParidade(){const D=lfDraws().length>=state.last.length?lfDraws():stat
   LF_REGRA.imp=best?Math.min(13,Math.max(2,best[0])):8;LF_REGRA.par=15-LF_REGRA.imp;return{imp:LF_REGRA.imp,vezes:best?best[1]:0,L:D.length}}
 const regraOk=j=>j.length===15&&new Set(j).size===15&&impJ(j)===LF_REGRA.imp&&somaJ(j)>=LF_REGRA.somaMin&&somaJ(j)<=LF_REGRA.somaMax;
 state.lfCri=null;state.lfCriN=0;
+if(!ls.get('es-lf-v24')){state.mp.loto=null;state.an.loto=[];{const a=ls.get('es-an')||{};delete a.loto;ls.set('es-an',a)}ls.set('es-lf-v24',1)}
 {const c=ls.get('es-lf-cri');if(c&&Array.isArray(c.d)){state.lfCri=c.d;state.lfCriN=c.n||0}}
 function lfMinhasSalvas(){const m=ls.get('es-lf-minhas');return Array.isArray(m)?m:[]}
 function lfResumo(){
@@ -1291,13 +1297,39 @@ function genLotoNovo(qtd,base){
   }
   return out;
 }
+/* Palpite inteligente: o jogo que o modelo calibrado (tendência de até 60 concursos,
+   testado nos concursos anteriores) considera mais provável, dentro do melhor padrão
+   de soma e de ímpares e pares. Fica fixo para cada concurso. */
+state.lfPal=null;{const c=ls.get('es-lf-pal');if(c&&Array.isArray(c.d))state.lfPal=c}
+function lfPalpite(){
+  if(state.lfPal&&state.lfPal.n===state.cur.n&&state.lfPal.D===lfDraws().length)return state.lfPal.d;
+  lfParidade();const{m,q}=lfAtual();let best=null;
+  if(m){const cand=[];for(let r=0;r<16;r++){const[sc,j]=lfBuild(m,LF.P,q,[],lfTop(q,[],r?0.6:0));cand.push([sc+(regraOk(j)?1:0),j])}
+    for(let t=0;t<1500;t++){const j=lfSorteia((v)=>.05+q[v]*q[v]*4);if(regraOk(j))cand.push([lfScore(m,LF.P,q,j)+1,j])}
+    cand.sort((a,b)=>b[0]-a[0]);best=cand[0][1]}
+  else best=[...state.lfCri||[]];
+  state.lfPal={n:state.cur.n,D:lfDraws().length,d:best};ls.set('es-lf-pal',state.lfPal);return best;
+}
+function lfRenderPalpite(){
+  const pal=lfPalpite()||[],mn=new Set(lfLerMinhas());
+  $('#lf-palpite').innerHTML=pal.map(v=>`<span class="ball${mn.has(v)?' usada':''}" role="button" tabindex="0" data-v="${v}" title="${mn.has(v)?'Já está em Minhas dezenas':'Passar '+pad(v)+' para Minhas dezenas'}">${pad(v)}</span>`).join('');
+  $('#lf-palinfo').innerHTML=pal.length?`<b>Palpite inteligente</b> para o próximo sorteio: as 15 dezenas que a análise considera mais prováveis (tendência de ${lfDraws().length} concursos, testada nos sorteios anteriores), com soma ${somaJ(pal)} e ${impJ(pal)} ímpares e ${15-impJ(pal)} pares. Toque numa dezena para passar para <b>Minhas dezenas</b>; as que já estão lá ficam apagadas.`:'';
+}
+function lfPassar(vs){const ins=[...document.querySelectorAll('#lf-minhas input')],tem=new Set(lfLerMinhas());let falt=0;
+  for(const v of vs){if(tem.has(v))continue;const vazio=ins.find(i=>!(parseInt(i.value,10)>=1));if(!vazio){falt++;continue}vazio.value=pad(v);tem.add(v)}
+  ls.set('es-lf-minhas',ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
+  if(falt){$('#an-msg').className='status warn';$('#an-msg').textContent='Minhas dezenas já tem 15 dezenas. Apague uma para colocar outra.'}}
+$('#lf-palpite').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)lfPassar([+b.dataset.v])});
+$('#lf-palpite').addEventListener('keydown',e=>{const b=e.target.closest('[data-v]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lfPassar([+b.dataset.v])}});
+$('#lf-pal-todo').addEventListener('click',()=>lfPassar(lfPalpite()||[]));
 function lfLerMinhas(){return[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=25)}
 function lfPerfilTxt(j,nome){const o=impJ(j),so=somaJ(j),ok=regraOk(j);
   return `${nome}: soma <b>${so}</b> ${so>=150&&so<=210?'✔':'(fora de 150 a 210)'} · <b>${o}</b> ímpares e <b>${15-o}</b> pares ${o===LF_REGRA.imp?'✔':'(o melhor padrão agora é '+LF_REGRA.imp+' e '+LF_REGRA.par+')'}${ok?'':' · Os jogos gerados seguem o padrão mesmo assim.'}`}
 function lfVal(){const p=preco('loto'),inp=$('#lf-val');if(document.activeElement!==inp)inp.value=p?p.toFixed(2).replace('.',','):'';
   const n=state.an.loto.length>1?state.an.loto.length:0,q=n||qtdDe($('#lf-qtd'),AN_MAX);$('#lf-tot').innerHTML=`VALOR TOTAL DOS JOGOS<b>${brl(p*q)}</b>${n?'':'<small style="display:block;font-size:12px">'+q+' jogo'+(q>1?'s':'')+' escolhido'+(q>1?'s':'')+'</small>'}`}
+function lfOrdem(){const fe=$('#fe-box'),games=$('#an-games'),msg=$('#an-msg');if(state.g==='loto'){if(games.nextElementSibling!==fe)games.after(fe)}else if(msg.previousElementSibling!==fe)msg.before(fe)}
 function renderLoto(){
-  if(state.g!=='loto'||!state.st)return;
+  lfOrdem();if(state.g!=='loto'||!state.st)return;
   if(!state.lfCri||state.lfCriN!==state.cur.n&&!state.an.loto.length)lfCriar();
   const cri=state.lfCri||[],f=state.st.f;
   $('#lf-rep').innerHTML=cri.map(v=>`<span class="lfrep" title="A dezena ${pad(v)} saiu ${f[v]} vezes nos ${state.last.length} concursos">${f[v]}x</span>`).join('');
@@ -1310,21 +1342,25 @@ function renderLoto(){
       el.addEventListener('blur',()=>{const n=parseInt(el.value,10);if(n>=1&&n<=25)el.value=pad(n)});
       el.addEventListener('focus',()=>el.select())});
     $('#lf-minhas').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const v=lfLerMinhas();ls.set('es-lf-minhas',[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)||0));
-      document.querySelectorAll('#lf-minhas input').forEach(i=>{const n=parseInt(i.value,10);i.classList.toggle('bad',!!i.value&&(!(n>=1&&n<=25)||v.filter(x=>x===n).length>1))})}))}
+      document.querySelectorAll('#lf-minhas input').forEach(i=>{const n=parseInt(i.value,10);i.classList.toggle('bad',!!i.value&&(!(n>=1&&n<=25)||v.filter(x=>x===n).length>1))});lfRenderPalpite()}))}
   const r=lfResumo(),pp=lfParidade(),dist=r.top.slice(0,3).map(([o,n])=>`${o} ímpares e ${15-o} pares (${n}x)`).join(', '),nm=lfDraws().length;
   $('#lf-info').innerHTML=`<b>Nos ${r.L} concursos analisados</b> (contando o concurso ${state.cur.n}): soma média <b>${r.media}</b> (de ${r.min} a ${r.max}); ${r.dentro} de ${r.L} concursos tiveram soma entre 150 e 210. Ímpares e pares que mais saíram: ${dist}. <b>Melhor padrão agora: ${pp.imp} ímpares e ${15-pp.imp} pares</b> (o que mais saiu em ${pp.L} concursos; muda sozinho a cada sorteio). As <b>Dezenas criadas</b> juntam tudo da análise: as que mais saíram, as que menos saíram, as que mais repetiram, as que podem sair${nm>r.L?` e a tendência de ${nm} concursos`:''}, com 15 dezenas, soma de 150 a 210 e ${pp.imp} ímpares e ${15-pp.imp} pares. O número em azul é quantas vezes cada dezena saiu nos ${r.L} concursos.`;
   $('#lf-perfil').innerHTML=cri.length?lfPerfilTxt(cri,'Dezenas criadas'):'';
+  lfRenderPalpite();
   lfVal();
 }
 $('#lf-outras').addEventListener('click',()=>{if(!state.st)return;lfCriar();renderLoto()});
-$('#lf-limpa-minhas').addEventListener('click',()=>{document.querySelectorAll('#lf-minhas input').forEach(i=>{i.value='';i.classList.remove('bad')});ls.set('es-lf-minhas',[]);$('#lf-minhas input').focus()});
+$('#lf-limpa-minhas').addEventListener('click',()=>{document.querySelectorAll('#lf-minhas input').forEach(i=>{i.value='';i.classList.remove('bad')});ls.set('es-lf-minhas',[]);
+  const g='loto';state.mp[g]=null;state.an[g]=[];salvarAnalise(g);$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';
+  $('#an-msg').className='status';$('#an-msg').textContent='Minhas dezenas, MEU JOGO e os jogos foram apagados. Monte de novo e toque em FAZER JOGO.';renderAnalise();lfVal();$('#lf-minhas input').focus()});
 function lfMeuJogo(j,orig){const g='loto';state.mp[g]=[...j].sort(num);state.mpN[g]=state.cur.n;state.an[g]=[state.mp[g]];salvarAnalise(g);
   $('#an-msg').className='status';$('#an-msg').innerHTML=`MEU JOGO montado com as ${orig}. `+lfPerfilTxt(state.mp[g],'MEU JOGO')+' Agora escolha QUANTOS JOGOS e toque em GERAR JOGOS.';
-  $('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise();lfVal();}
+  $('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise();lfVal();
+  setTimeout(()=>$('#an-msg').scrollIntoView({behavior:'smooth',block:'start'}),60);}
 $('#lf-mine').addEventListener('click',()=>{const v=lfLerMinhas();
   if(v.length!==15||new Set(v).size!==15){$('#an-msg').className='status warn';$('#an-msg').textContent=`Digite 15 dezenas diferentes, de 01 a 25, em Minhas dezenas (agora tem ${new Set(v).size}).`;$('#lf-minhas input').focus?.();return}
   lfMeuJogo(v,'Minhas dezenas')});
-$('#lf-cri').addEventListener('click',()=>{if(!state.lfCri)lfCriar();lfMeuJogo(state.lfCri,'Dezenas criadas')});
+$('#lf-cri').addEventListener('click',()=>{if(!state.st)return;if(!state.lfCri||!state.lfCri.length)lfCriar();if(!state.lfCri){$('#an-msg').className='status warn';$('#an-msg').textContent='Ainda carregando os resultados. Tente de novo em alguns segundos.';return}lfMeuJogo(state.lfCri,'Dezenas criadas')});
 $('#lf-qtd').addEventListener('change',e=>{qtdDe(e.target,AN_MAX);lfVal()});
 $('#lf-qtd').addEventListener('input',()=>lfVal());
 $('#lf-val').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(/[^\d,.]/g,'').replace(',','.')),m=ls.get('es-preco')||{};

@@ -7,11 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.3.0",
+  versao: "2.4.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "LotoFácil: novo Palpite inteligente (15 dezenas). Toque numa dezena para passar para Minhas dezenas.",
+    "LotoFácil: o MEU JOGO começa vazio e aparece logo abaixo do quadro. Apagar minhas dezenas limpa também o MEU JOGO e os jogos.",
     "LotoFácil: o quadro novo fica no lugar dos quatro quadros. As Dezenas criadas já juntam toda a análise, e o melhor padrão de ímpares e pares muda sozinho a cada sorteio.",
     "LotoFácil: Minhas dezenas pulam sozinhas para a próxima, o conferidor mostra o valor dos prêmios e o novo botão abre o site oficial da Caixa para apostar.",
     "LotoFácil: análise dos 25 últimos concursos, com soma e ímpares/pares de cada concurso.",
