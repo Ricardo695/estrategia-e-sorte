@@ -1282,16 +1282,25 @@ function lfCriar(){
   state.lfCri=cand.length?cand[Math.floor(Math.random()*Math.min(10,cand.length))][1]:null;state.lfCriN=state.cur.n;
   ls.set('es-lf-cri',{n:state.lfCriN,d:state.lfCri});
 }
+/* Regra dos 14 pontos: dois jogos só fazem 14+ no mesmo sorteio se dividirem 13 ou mais dezenas.
+   Com no máximo 12 em comum, cada jogo tem a sua própria chance de 14 pontos (nenhuma se repete),
+   que é o máximo matemático para a quantidade de jogos. */
+const LF_LIM14=12;
 function genLotoNovo(qtd,base){
-  lfParidade();const w=lfPeso(base),out=[],sets=[],use=Array(26).fill(0),keys=new Set([base.join()]);
+  lfParidade();const w=lfPeso(base),{q}=lfAtual(),out=[],sets=[],use=Array(26).fill(0),keys=new Set([base.join()]);
   const add=j=>{const h=new Uint8Array(26);j.forEach(v=>h[v]=1);sets.push(h)};add(base);
+  const qn=q?(()=>{const v=range(1,25).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v);return n=>(q[n]-lo)/Math.max(1e-9,hi-lo)})():()=>.5;
   for(let k=0;k<qtd;k++){
-    let best=null,bp=Infinity;const tent=qtd>60?260:500;
-    for(let a=0;a<tent&&bp>0;a++){
-      const j=lfSorteia(w,use),key=j.join();if(keys.has(key)||!regraOk(j))continue;
-      let pen=2.2*(1-ajuste('loto',j));const nb=inter(j,base);if(nb<11)pen+=.5*(11-nb);if(nb>13)pen+=1;
-      for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>13)pen+=.6*(ov-13)}
-      if(pen<bp){bp=pen;best=j}
+    let best=null,bp=Infinity;const tent=qtd>60?400:800;
+    for(const lim of [LF_LIM14,13]){
+      for(let a=0;a<tent;a++){
+        const j=lfSorteia(w,use),key=j.join();if(keys.has(key)||!regraOk(j))continue;
+        let ok=true,pen=2.2*(1-ajuste('loto',j))+.8*(1-j.reduce((x,v)=>x+qn(v),0)/15);
+        const nb=inter(j,base);if(nb<11)pen+=.5*(11-nb);
+        for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim){ok=false;break}if(ov===lim)pen+=.08}
+        if(!ok)continue;if(pen<bp){bp=pen;best=j}
+      }
+      if(best)break;
     }
     if(!best)break;out.push(best);keys.add(best.join());best.forEach(v=>use[v]++);add(best);
   }
@@ -1317,6 +1326,7 @@ function lfRenderPalpite(){
 }
 function lfPassar(vs){const ins=[...document.querySelectorAll('#lf-minhas input')],tem=new Set(lfLerMinhas());let falt=0;
   for(const v of vs){if(tem.has(v))continue;const vazio=ins.find(i=>!(parseInt(i.value,10)>=1));if(!vazio){falt++;continue}vazio.value=pad(v);tem.add(v)}
+  {const vs=[...tem].sort(num);ins.forEach((i,k)=>i.value=vs[k]?pad(vs[k]):'')}
   ls.set('es-lf-minhas',ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
   if(falt){$('#an-msg').className='status warn';$('#an-msg').textContent='Minhas dezenas já tem 15 dezenas. Apague uma para colocar outra.'}}
 $('#lf-palpite').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)lfPassar([+b.dataset.v])});
@@ -1336,10 +1346,14 @@ function renderLoto(){
   $('#lf-criadas').innerHTML=cri.map(v=>ball(v)).join('');
   if(!$('#lf-minhas').children.length){const m=lfMinhasSalvas();$('#lf-minhas').innerHTML=range(0,14).map(i=>`<input inputmode="numeric" maxlength="2" aria-label="Minha dezena ${i+1}" value="${m[i]?pad(m[i]):''}">`).join('');
     const ins=[...$('#lf-minhas').querySelectorAll('input')];
+    const ordenar=()=>{const vs=[...new Set(ins.map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=25))].sort(num),dup=ins.filter(i=>parseInt(i.value,10)>=1).length>vs.length;
+      ins.forEach((i,k)=>{i.value=vs[k]?pad(vs[k]):'';i.classList.remove('bad')});ls.set('es-lf-minhas',ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
+      if(dup){$('#an-msg').className='status warn';$('#an-msg').textContent='Essa dezena já estava em Minhas dezenas e não foi repetida.'}
+      const vz=ins.find(i=>!i.value);return vz||null};
     ins.forEach((el,i)=>{
-      el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,2);const t=el.value;if(i<14&&(t.length===2||(t.length===1&&+t>=3))){ins[i+1].focus();ins[i+1].select()}});
-      el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&i>0){ins[i-1].focus();e.preventDefault()}if(e.key==='Enter'&&i<14){ins[i+1].focus();e.preventDefault()}});
-      el.addEventListener('blur',()=>{const n=parseInt(el.value,10);if(n>=1&&n<=25)el.value=pad(n)});
+      el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,2);const t=el.value;if(t.length===2||(t.length===1&&+t>=3)){const n=+t;if(!(n>=1&&n<=25)){el.classList.add('bad');return}const vz=ordenar();if(vz){vz.focus()}else el.blur()}});
+      el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&i>0){ins[i-1].focus();e.preventDefault()}if(e.key==='Enter'){e.preventDefault();const vz=ordenar();if(vz)vz.focus();else el.blur()}});
+      el.addEventListener('change',()=>{const n=parseInt(el.value,10);if(n>=1&&n<=25||!el.value)ordenar()});
       el.addEventListener('focus',()=>el.select())});
     $('#lf-minhas').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const v=lfLerMinhas();ls.set('es-lf-minhas',[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)||0));
       document.querySelectorAll('#lf-minhas input').forEach(i=>{const n=parseInt(i.value,10);i.classList.toggle('bad',!!i.value&&(!(n>=1&&n<=25)||v.filter(x=>x===n).length>1))});lfRenderPalpite()}))}
@@ -1374,7 +1388,7 @@ $('#lf-go').addEventListener('click',()=>{
     const base=state.mp[g],jogos=[base,...genLotoNovo(q-1,base)];state.an[g]=jogos;salvarAnalise(g);
     $('#lf-go').disabled=false;$('#lf-go').textContent='GERAR JOGOS';
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
-    $('#an-msg').textContent=`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: MEU JOGO${jogos.length>1?` e do JOGO 2 ao JOGO ${jogos.length}`:''}. Todos os jogos gerados têm 15 dezenas sem repetir, soma entre 150 e 210, ${LF_REGRA.imp} ímpares e ${LF_REGRA.par} pares, e nenhum jogo se repete. A conferência está logo abaixo.`;
+    $('#an-msg').textContent=`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: MEU JOGO${jogos.length>1?` e do JOGO 2 ao JOGO ${jogos.length}`:''}. Todos os jogos gerados têm 15 dezenas sem repetir, soma entre 150 e 210, ${LF_REGRA.imp} ímpares e ${LF_REGRA.par} pares, e nenhum jogo se repete. Dois jogos nunca têm mais de ${LF_LIM14} dezenas em comum: assim cada jogo tem a sua própria chance de 14 pontos. A conferência está logo abaixo.`;
     renderAnalise();lfVal();preencherConcursos(true);conferirAnalise();
   },20);
 });
