@@ -110,7 +110,11 @@ body[data-g=mega] .so-loto{display:none}
 .lfbtns .btn{line-height:1.15}
 .lfgrid{display:grid;grid-template-columns:150px 1fr;gap:10px 12px;align-items:center;margin-top:16px}
 .lfl{font-size:14px;font-weight:700;color:var(--mute);line-height:1.2}
-.lfline{display:grid;grid-template-columns:repeat(15,minmax(30px,1fr));gap:5px;max-width:720px}
+.lfline{display:grid;grid-template-columns:repeat(var(--n,15),minmax(30px,1fr));gap:5px;max-width:720px}
+body[data-g=mega] .lfline{max-width:330px}
+.lfest{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lfest select{font-size:15px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:var(--bg);color:var(--ink)}
+.lfest small{max-width:520px;line-height:1.35}
 .lfrep{display:block;text-align:center;font-size:13px;font-weight:700;background:color-mix(in srgb,#5bb6e8 35%,var(--card));border-radius:6px;padding:3px 0}
 .lfline .ball{width:100%;max-width:40px;aspect-ratio:1;height:auto;margin:0 auto}
 .lfline input{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid var(--acc);text-align:center;font-weight:700;font-size:15px;background:var(--bg);color:var(--ink);padding:0;margin:0 auto}
@@ -119,7 +123,7 @@ body[data-g=mega] .so-loto{display:none}
 #lf-palpite .ball{cursor:pointer;background:#e8c300;color:#3a2f00;border:0}
 #lf-palpite .ball.usada{background:var(--soft);color:var(--mute);outline:2px dashed #e8c300}
 #lf-palpite .ball:focus-visible{outline:3px solid var(--red)}
-@media (max-width:640px){.lfgrid{grid-template-columns:1fr}.lfline{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:640px){.lfgrid{grid-template-columns:1fr}body[data-g=loto] .lfline{grid-template-columns:repeat(8,1fr)}}
 .conf.flash{animation:cfFlash 1.2s ease}
 @keyframes cfFlash{0%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
 .lj .btn{justify-self:start}
@@ -261,14 +265,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
   <section class="card" aria-labelledby="h-an">
     <h2 id="h-an">Entre os 15 últimos jogos, contando com esse sorteio</h2>
     <p class="lead" id="an-lead"></p>
-    <div class="stats so-mega">
+    <div class="stats" hidden style="display:none">
       <div class="box"><h3>Números que mais saíram</h3><div class="chips" id="s-mais"></div><div class="lj"><button class="btn ghost" data-lista="mais">GERAR DEZENAS</button><div class="lj-out" id="lj-mais"></div></div></div>
       <div class="box"><h3>Números que menos saíram</h3><div class="chips" id="s-menos"></div><div class="lj"><button class="btn ghost" data-lista="menos">Gerar jogo</button><div class="lj-out" id="lj-menos"></div></div></div>
       <div class="box"><h3>Números que mais repetiram</h3><div class="chips" id="s-rep"></div><div class="lj"><button class="btn ghost" data-lista="rept">Gerar jogo</button><div class="lj-out" id="lj-rept"></div></div></div>
       <div class="box"><h3>Números que podem sair</h3><div class="chips" id="s-pode"></div><div class="lj"><button class="btn ghost" data-lista="pode">Gerar jogo</button><div class="lj-out" id="lj-pode"></div></div></div>
       <div class="box mp so-mega"><h3 id="mp-h">Menos saíram + Podem sair</h3><p class="note" id="mp-info"></p><div class="balls" id="mp-base"></div><div class="lj"><button class="btn ghost" id="mp-make">Gerar jogo</button></div></div>
     </div>
-    <div class="gen so-mega" role="group" aria-label="Jogos dos quatro quadros">
+    <div class="gen" role="group" aria-label="Jogos dos quatro quadros" hidden style="display:none">
       <label class="qtd so-mega">Estilo dos jogos<select id="an-estilo"><option value="conc">Concentrado no Jogo 1</option><option value="esp">Espalhado</option></select><small id="an-estilo-d"></small></label>
       <label class="qtd">Quantos jogos<input type="number" id="an-qtd" min="1" max="180" value="10" inputmode="numeric"><small>de 1 a 180</small></label>
       <button class="btn" id="an-go">GERAR JOGOS</button>
@@ -276,7 +280,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <button class="btn ghost" id="an-clear" style="margin-left:auto">Limpar jogos</button>
       <button class="btn ghost" id="an-copy">Copiar jogos</button>
     </div>
-    <div class="lfbox so-loto" aria-label="Montar jogos da LotoFácil">
+    <div class="lfbox" aria-label="Montar jogos">
       <div class="lfbtns">
         <button class="btn ghost" id="lf-mine">FAZER JOGO<br>MINHAS DEZENAS</button>
         <button class="btn ghost" id="lf-cri">FAZER JOGO<br>DEZENAS CRIADAS</button>
@@ -288,6 +292,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
         <button class="btn ghost" id="lf-copy">COPIAR JOGOS</button>
         <button class="btn" id="lf-caixa" title="Copia os jogos e abre o site oficial Loterias Online da CAIXA">COPIAR E APOSTAR<br>NO SITE DA CAIXA</button>
       </div>
+      <label class="qtd so-mega lfest">ESTRATÉGIA<select id="lf-estilo"><option value="esp">Espalhada: mais chance de quina</option><option value="conc">Concentrada no MEU JOGO</option></select><small id="lf-estilo-d"></small></label>
       <div class="lfgrid">
         <span class="lfl">Quantidade de repetição das dezenas</span><div class="lfline" id="lf-rep"></div>
         <span class="lfl">Dezenas criadas</span><div class="lfline" id="lf-criadas"></div>
@@ -534,7 +539,7 @@ async function fetchDraw(g,n){
   return null;
 }
 async function getDraw(g,n){return DB[g].get(n)||(n>0?await fetchDraw(g,n):null)}
-async function drawPremio(g,n){let x=await getDraw(g,n);if(g==='loto'&&x&&!x.premios&&n>0){const y=await fetchDraw(g,n);if(y&&y.premios)x=y}return x}
+async function drawPremio(g,n){let x=await getDraw(g,n);if(x&&!x.premios&&n>0){const y=await fetchDraw(g,n);if(y&&y.premios)x=y}return x}
 function dbMax(g){let b=null;for(const x of DB[g].values())if(!b||x.n>b.n)b=x;return b}
 async function latest(g){const x=await fetchDraw(g,'latest');const m=dbMax(g);return x&&(!m||x.n>=m.n)?x:m}
 function dbByDate(g,T){let b=null;for(const x of DB[g].values()){const d=dayN(x.date);if(d<=T&&(!b||x.n>b.n))b=x}return b?(dayN(b.date)===T?b:{...b,near:true}):null}
@@ -576,11 +581,11 @@ async function load(n){
   {const m=dbMax(g);state.viewLatest=!m||x.n>=m.n}
   state.st=analyze(state.last);
   /* Mega Sena: o jogo dos quatro quadros é montado sozinho a cada novo concurso (jogos já gerados ficam guardados para conferir) */
-  if(g==='mega'&&state.mpN.mega!==x.n&&!state.an.mega.length)autoMega(true);
   $('#f-num').value=x.n;$('#f-date').value=brToISO(x.date);
   if(!$('#c-num').value)$('#c-num').value=x.n;
   setStatus(onlineNote(),state.online!==true);
   renderAll();
+  if(state.an[g].length&&state.viewLatest!==false){try{preencherConcursos(true);conferirAnalise()}catch(e){}}
   if(g==='loto')lfPrefetch();
 }
 
@@ -846,15 +851,15 @@ function dataSorteio(x){return x&&x.date?`${weekday(x.date)}, ${x.date}`:''}
 function renderConf(tab,sum,g,x,rows){
   const t=TIERS[g],min=t[t.length-1][0],sd=new Set(x.d),cont={};let wins=0,best=0;
   const lin=rows.map(([name,j])=>{const p=inter(j,x.d);if(p>=min){wins++;cont[p]=(cont[p]||0)+1}if(p>best)best=p;return[p,name,j]});
-  const LFIX={11:7,12:14,13:35},pv=p=>{if(g!=='loto')return null;const q=x.premios&&x.premios[p];if(q&&q.v>0)return q.v;if(q&&q.gn===0)return 0;return LFIX[p]??null};
-  let totPr=0,semValor=false;const vtxt=p=>{if(g!=='loto')return'';const v=pv(p),c=cont[p]||0;if(v==null){if(c)semValor=true;return `<small class="tv">${c?'valor a divulgar':'—'}</small>`}if(v===0)return `<small class="tv">sem ganhador (acumulou)</small>`;totPr+=v*c;return `<small class="tv">${c?brl(v*c):brl(v)+' cada'}</small>`};
-  const bar=`<div class="tierbar">${t.map(([p,nm])=>`<div class="tier${cont[p]?' on':''}"><b>${cont[p]||0}</b>${nm}${vtxt(p)}</div>`).join('')}<div class="tier inf"><b>${wins}/${rows.length}</b>premiados</div><div class="tier inf"><b>${best}</b>melhor</div>${g==='loto'?`<div class="tier inf tot"><b>${brl(totPr)}</b>em prêmios${semValor?' + rateio':''}</div>`:''}</div>`;
+  const LFIX=g==='loto'?{11:7,12:14,13:35}:{},pv=p=>{const q=x.premios&&x.premios[p];if(q&&q.v>0)return q.v;if(q&&q.gn===0)return 0;return LFIX[p]??null};
+  let totPr=0,semValor=false;const vtxt=p=>{const v=pv(p),c=cont[p]||0;if(v==null){if(c)semValor=true;return `<small class="tv">${c?'valor a divulgar':'—'}</small>`}if(v===0)return `<small class="tv">sem ganhador (acumulou)</small>`;totPr+=v*c;return `<small class="tv">${c?brl(v*c):brl(v)+' cada'}</small>`};
+  const bar=`<div class="tierbar">${t.map(([p,nm])=>`<div class="tier${cont[p]?' on':''}"><b>${cont[p]||0}</b>${nm}${vtxt(p)}</div>`).join('')}<div class="tier inf"><b>${wins}/${rows.length}</b>premiados</div><div class="tier inf"><b>${best}</b>melhor</div><div class="tier inf tot"><b>${brl(totPr)}</b>em prêmios${semValor?' + rateio':''}</div></div>`;
   const body=lin.map(([p,name,j])=>`<tr class="${p>=min?'win':''}"><td>${name}</td><td><div class="balls" style="margin:0;gap:4px;flex-wrap:nowrap">${j.map(v=>ball(v,'sm '+(sd.has(v)?'hit':'off'))).join('')}</div></td><td class="n pts"><b>${p}</b></td>${t.map(tt=>`<td class="n">${p===tt[0]?'<span class="yes">✔</span>':''}</td>`).join('')}</tr>`).join('');
   tab.innerHTML=bar+`<table><thead><tr><th>Jogo</th><th>Dezenas</th><th class="n">Pontos</th>${t.map(tt=>`<th class="n">${tt[1]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
   tab.style.setProperty('--tb',tab.querySelector('.tierbar').offsetHeight+'px');tab.scrollTop=0;
   const ini=state.last.length?state.last[state.last.length-1].n:0,naAnalise=state.cur&&x.n>=ini&&x.n<=state.cur.n;
   sum.className='status';
-  sum.innerHTML=`<b>Concurso ${x.n||'digitado'}${x.date?` — sorteio de ${dataSorteio(x)}`:''}</b>: ${wins} de ${rows.length} jogo${rows.length>1?'s':''} premiado${wins===1?'':'s'}`+(g==='mega'?' (quadra, quina ou sena).':` (11 a 15 pontos). <b>Prêmios: ${brl(totPr)}</b>${semValor?' (mais o rateio de 14 ou 15 pontos, ainda não divulgado)':''} · custo dos ${rows.length} jogos: ${brl(rows.length*preco(g))} · ${totPr-rows.length*preco(g)>=0?'<b>sobra '+brl(totPr-rows.length*preco(g))+'</b>':'falta '+brl(rows.length*preco(g)-totPr)+' para empatar'}.${x.premios?'':' Valores de 11, 12 e 13 pontos são os prêmios fixos da Caixa (R$ 7, R$ 14 e R$ 35).'}`)
+  sum.innerHTML=`<b>Concurso ${x.n||'digitado'}${x.date?` — sorteio de ${dataSorteio(x)}`:''}</b>: ${wins} de ${rows.length} jogo${rows.length>1?'s':''} premiado${wins===1?'':'s'}`+(g==='mega'?' (quadra, quina ou sena).':' (11 a 15 pontos).')+` <b>Prêmios: ${brl(totPr)}</b>${semValor?(g==='mega'?' (o valor da quadra, quina ou sena aparece quando a Caixa divulgar o rateio)':' (mais o rateio de 14 ou 15 pontos, ainda não divulgado)'):''} · custo dos ${rows.length} jogos: ${brl(rows.length*preco(g))} · ${totPr-rows.length*preco(g)>=0?'<b>sobra '+brl(totPr-rows.length*preco(g))+'</b>':'falta '+brl(rows.length*preco(g)-totPr)+' para empatar'}.${g==='loto'&&!x.premios?' Valores de 11, 12 e 13 pontos são os prêmios fixos da Caixa (R$ 7, R$ 14 e R$ 35).':''}`
     +(naAnalise?`<span class="simul">Simulação: este concurso faz parte dos ${AN_N[g]} concursos analisados para montar os jogos, como se a aposta tivesse sido feita no dia deste sorteio. O teste de verdade é o próximo sorteio.</span>`:'');
 }
 function preencherConcursos(forcar){
@@ -1200,7 +1205,7 @@ function autoMega(novo){
   garantirTres(g);state.mp[g]=montarMega();state.mpN[g]=state.cur.n;salvarAnalise(g);
 }
 const ESTILO_TXT={conc:'Os jogos usam as 6 dezenas do Jogo 1 e mais 6 dezenas dos quadros (12 no total), dividindo 3 ou 4 dezenas com o Jogo 1. Se o sorteio cair nessas 12, aparecem várias quadras e quinas juntas.',esp:'Os jogos usam todas as dezenas dos quatro quadros e dois jogos nunca dividem mais de 3 dezenas. É o jeito de ter a maior chance de pelo menos uma quina.'};
-function estiloMega(){return (ls.get('es-estilo')==='esp')?'esp':'conc'}
+function estiloMega(){return (ls.get('es-estilo')==='conc')?'conc':'esp'}
 function poolConc(base){const g='mega',nt=notas(g),{cnt}=somaTres(g),mem=memMega(),r={};
   const ex=range(1,60).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||mem[b]-mem[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,6);
   return[...base,...ex]}
@@ -1247,56 +1252,85 @@ function genMega4(qtd,base){
   return out;
 }
 const somaJ=j=>j.reduce((a,v)=>a+v,0),impJ=j=>j.filter(v=>v%2).length;
-/* ===== LOTOFÁCIL: Dezenas criadas, Minhas dezenas, MEU JOGO e jogos =====
-   Análise dos concursos (sempre contando o atual): frequência de cada dezena,
-   ímpares/pares e soma de cada concurso.
-   Regras de todo jogo gerado: 15 dezenas sem repetir, soma entre 150 e 210,
-   9 ímpares e 6 pares. As Dezenas criadas somam os quatro quadros
-   (mais saíram, menos saíram, mais repetiram, podem sair) com essas regras.
-   MEU JOGO: vem das Minhas dezenas ou das Dezenas criadas. GERAR JOGOS cria
-   do JOGO 2 até a quantidade escolhida, a partir do MEU JOGO. */
-const LF_REGRA={somaMin:150,somaMax:210,imp:9,par:6};
-/* melhor quantidade de ímpares: a que mais saiu nos concursos analisados (empate: a mais perto de 8, a média da LotoFácil) */
-function lfParidade(){const D=lfDraws().length>=state.last.length?lfDraws():state.last,c={};D.forEach(x=>{const o=impJ(x.d);c[o]=(c[o]||0)+1});
-  const best=Object.entries(c).map(([o,n])=>[+o,n]).sort((a,b)=>b[1]-a[1]||Math.abs(a[0]-8)-Math.abs(b[0]-8))[0];
-  LF_REGRA.imp=best?Math.min(13,Math.max(2,best[0])):8;LF_REGRA.par=15-LF_REGRA.imp;return{imp:LF_REGRA.imp,vezes:best?best[1]:0,L:D.length}}
-const regraOk=j=>j.length===15&&new Set(j).size===15&&impJ(j)===LF_REGRA.imp&&somaJ(j)>=LF_REGRA.somaMin&&somaJ(j)<=LF_REGRA.somaMax;
-state.lfCri=null;state.lfCriN=0;
-if(!ls.get('es-lf-v24')){state.mp.loto=null;state.an.loto=[];{const a=ls.get('es-an')||{};delete a.loto;ls.set('es-an',a)}ls.set('es-lf-v24',1)}
-{const c=ls.get('es-lf-cri');if(c&&Array.isArray(c.d)){state.lfCri=c.d;state.lfCriN=c.n||0}}
-function lfMinhasSalvas(){const m=ls.get('es-lf-minhas');return Array.isArray(m)?m:[]}
-function lfResumo(){
-  const D=state.last,so=D.map(x=>somaJ(x.d)),dist={};D.forEach(x=>{const o=impJ(x.d);dist[o]=(dist[o]||0)+1});
-  const top=Object.entries(dist).sort((a,b)=>b[1]-a[1]),dentro=D.filter(x=>somaJ(x.d)>=150&&somaJ(x.d)<=210).length;
-  return{media:Math.round(so.reduce((a,v)=>a+v,0)/Math.max(1,so.length)),min:Math.min(...so),max:Math.max(...so),top,n96:dist[9]||0,dentro,L:D.length};
+/* ===== PAINEL DE JOGOS (Mega Sena e LotoFácil, cada uma com as suas regras) =====
+   Análise sempre contando o concurso atual: frequência, ímpares/pares, soma
+   (e, na Mega Sena, espalhamento pelas linhas do volante).
+   Dezenas criadas: juntam tudo da análise (mais saíram, menos saíram, mais repetiram,
+   podem sair e a tendência de até 60 concursos) dentro das regras.
+   Palpite inteligente: o jogo que a análise considera mais provável; fixo por concurso.
+   MEU JOGO: vem das Minhas dezenas ou das Dezenas criadas; os jogos partem dele.
+   Cerco: cada jogo cobre resultados que os outros ainda não cobrem.
+     LotoFácil: no máximo 12 dezenas em comum entre dois jogos (14 pontos sem desperdício).
+     Mega Sena (espalhada): no máximo 3 em comum (quina sem desperdício), dentro das dezenas mais fortes. */
+const PG={
+  loto:{N:15,MAX:25,lim:12,kCri:'es-lf-cri',kMin:'es-lf-minhas',kPal:'es-lf-pal',caixa:'lotofacil',nome:'LotoFácil',meta:'14 pontos',impPref:8},
+  mega:{N:6,MAX:60,lim:3,kCri:'es-mg-cri',kMin:'es-mg-minhas',kPal:'es-mg-pal',caixa:'megasena',nome:'Mega Sena',meta:'quina',impPref:3}};
+const REGRA={loto:{somaMin:150,somaMax:210,imp:8,par:7},mega:{somaMin:120,somaMax:250,imp:3,par:3}};
+const LF_REGRA=REGRA.loto,LF_LIM14=12;
+const linhaJ=j=>{const c={};j.forEach(v=>{const k=Math.floor((v-1)/10);c[k]=(c[k]||0)+1});return Math.max(...Object.values(c))};
+function drawsG(g){if(g==='loto')return lfDraws();const out=[];if(!state.cur)return out;for(let n=state.cur.n;n>state.cur.n-60&&n>0;n--){const x=DB.mega.get(n);if(!x)break;out.push(x)}return out}
+let mgBusy=false;
+async function mgPrefetch(){
+  if(mgBusy||state.g!=='mega'||!state.cur)return;mgBusy=true;
+  const n0=state.cur.n,falta=[];for(let n=n0;n>n0-60&&n>0;n--)if(!DB.mega.has(n))falta.push(n);
+  for(let i=0;i<falta.length&&state.g==='mega';i+=6)await Promise.all(falta.slice(i,i+6).map(n=>fetchDraw('mega',n)));
+  mgBusy=false;if(state.g==='mega'&&state.st&&falta.length){if(!(state.an.mega.length>1))pnCriar('mega');renderLoto()}
 }
-function lfPeso(base){const nt=notas('loto'),mem=memG('loto'),bs=new Set(base||[]),f=state.st.f,mf=state.st.mf;
-  return(v,use)=>((bs.has(v)?3.4:1)*(1+.45*mem[v])*(.45+nt[v])*(.7+.6*f[v]/mf))/(1+.35*(use?use[v]:0))}
+/* melhor padrão de ímpares (o que mais saiu) e faixa de soma (Mega Sena: onde caem 70% dos concursos) */
+function pnRegras(g){const D=drawsG(g).length>=state.last.length?drawsG(g):state.last,c={},R=REGRA[g],N=PG[g].N;
+  D.forEach(x=>{const o=impJ(x.d);c[o]=(c[o]||0)+1});
+  const best=Object.entries(c).map(([o,n])=>[+o,n]).sort((a,b)=>b[1]-a[1]||Math.abs(a[0]-PG[g].impPref)-Math.abs(b[0]-PG[g].impPref))[0];
+  R.imp=best?Math.min(N-1,Math.max(1,best[0])):PG[g].impPref;R.par=N-R.imp;
+  if(g==='mega'&&D.length>=10){const so=D.map(x=>somaJ(x.d)).sort(num),pc=f=>so[Math.min(so.length-1,Math.max(0,Math.round(f*(so.length-1))))];R.somaMin=pc(.15);R.somaMax=pc(.85)}
+  return{imp:R.imp,vezes:best?best[1]:0,L:D.length}}
+function lfParidade(){return pnRegras('loto')}
+function regraG(g,j){const R=REGRA[g],N=PG[g].N;return j.length===N&&new Set(j).size===N&&impJ(j)===R.imp&&somaJ(j)>=R.somaMin&&somaJ(j)<=R.somaMax&&(g!=='mega'||linhaJ(j)<=2)}
+const regraOk=j=>regraG('loto',j);
+/* força de cada dezena: nota da análise + tendência (LotoFácil: modelo calibrado; Mega Sena: frequência com peso maior nos sorteios recentes, até 60) */
+function forcaG(g){const M=PG[g].MAX,q=Array(M+1).fill(.5);
+  if(g==='loto'){const{q:lq}=lfAtual();if(lq){const v=range(1,M).map(n=>lq[n]),lo=Math.min(...v),hi=Math.max(...v);range(1,M).forEach(n=>q[n]=(lq[n]-lo)/Math.max(1e-9,hi-lo))}return q}
+  const D=drawsG(g),fr=Array(M+1).fill(0);D.forEach((x,i)=>{const w=Math.pow(.97,i);x.d.forEach(v=>fr[v]+=w)});
+  const nt=notas(g),lo=Math.min(...fr.slice(1)),hi=Math.max(...fr.slice(1));range(1,M).forEach(n=>q[n]=.55*(fr[n]-lo)/Math.max(1e-9,hi-lo)+.45*nt[n]);return q}
+function pnPeso(g,base){const nt=notas(g),mem=memG(g),bs=new Set(base||[]),f=state.st.f,mf=state.st.mf,q=forcaG(g);
+  return(v,use)=>((bs.has(v)?(g==='mega'?2.2:3.4):1)*(1+.45*mem[v])*(.45+nt[v])*(.7+.6*f[v]/mf)*(.5+q[v]))/(1+.35*(use?use[v]:0))}
+function lfPeso(base){return pnPeso('loto',base)}
+function pnSorteia(g,w,use,pool){const R=REGRA[g],P=pool||range(1,PG[g].MAX),od=P.filter(v=>v%2),ev=P.filter(v=>v%2===0);
+  if(od.length<R.imp||ev.length<R.par)return wperm(P,v=>w(v,use)).slice(0,PG[g].N).sort(num);
+  return[...wperm(od,v=>w(v,use)).slice(0,R.imp),...wperm(ev,v=>w(v,use)).slice(0,R.par)].sort(num)}
+function lfSorteia(w,use){return pnSorteia('loto',w,use)}
 const IMP=range(1,25).filter(v=>v%2),PAR=range(1,25).filter(v=>v%2===0);
-function lfSorteia(w,use){const o=wperm(IMP,v=>w(v,use)).slice(0,LF_REGRA.imp),e=wperm(PAR,v=>w(v,use)).slice(0,LF_REGRA.par);return[...o,...e].sort(num)}
-function lfCriar(){
-  lfParidade();const w=lfPeso(null),cnt=memG('loto'),nt=notas('loto'),cand=[],ant=state.lfCri?state.lfCri.join():'';
-  for(let t=0;t<2500&&cand.length<400;t++){const j=lfSorteia(w);if(!regraOk(j)||j.join()===ant)continue;
-    cand.push([ajuste('loto',j)+.5*j.reduce((a,v)=>a+cnt[v],0)/15/4+.3*j.reduce((a,v)=>a+nt[v],0)/15,j])}
+state.pn={loto:{cri:null,criN:0,pal:null},mega:{cri:null,criN:0,pal:null}};
+for(const g of ['loto','mega']){const c=ls.get(PG[g].kCri);if(c&&Array.isArray(c.d)&&c.d.length===PG[g].N){state.pn[g].cri=c.d;state.pn[g].criN=c.n||0}
+  const pl=ls.get(PG[g].kPal);if(pl&&Array.isArray(pl.d))state.pn[g].pal=pl}
+if(!ls.get('es-lf-v24')){state.mp.loto=null;state.an.loto=[];{const a=ls.get('es-an')||{};delete a.loto;ls.set('es-an',a)}ls.set('es-lf-v24',1)}
+if(!ls.get('es-mg-v25')){state.mp.mega=null;state.an.mega=[];{const a=ls.get('es-an')||{};delete a.mega;ls.set('es-an',a)}ls.set('es-mg-v25',1)}
+Object.defineProperty(state,'lfCri',{get(){return state.pn.loto.cri},set(v){state.pn.loto.cri=v},configurable:true});
+function pnMinhasSalvas(g){const m=ls.get(PG[g].kMin);return Array.isArray(m)?m:[]}
+function pnResumo(g){const D=state.last,so=D.map(x=>somaJ(x.d)),dist={},R=REGRA[g];D.forEach(x=>{const o=impJ(x.d);dist[o]=(dist[o]||0)+1});
+  return{media:Math.round(so.reduce((a,v)=>a+v,0)/Math.max(1,so.length)),min:Math.min(...so),max:Math.max(...so),top:Object.entries(dist).sort((a,b)=>b[1]-a[1]),dentro:D.filter(x=>somaJ(x.d)>=R.somaMin&&somaJ(x.d)<=R.somaMax).length,L:D.length}}
+function pnCriar(g){
+  pnRegras(g);const w=pnPeso(g,null),cnt=memG(g),nt=notas(g),q=forcaG(g),N=PG[g].N,cand=[],ant=state.pn[g].cri?state.pn[g].cri.join():'';
+  for(let t=0;t<4000&&cand.length<400;t++){const j=pnSorteia(g,w);if(!regraG(g,j)||j.join()===ant)continue;
+    cand.push([ajuste(g,j)+.5*j.reduce((a,v)=>a+cnt[v],0)/N/4+.3*j.reduce((a,v)=>a+nt[v],0)/N+.3*j.reduce((a,v)=>a+q[v],0)/N,j])}
   cand.sort((a,b)=>b[0]-a[0]);
-  state.lfCri=cand.length?cand[Math.floor(Math.random()*Math.min(10,cand.length))][1]:null;state.lfCriN=state.cur.n;
-  ls.set('es-lf-cri',{n:state.lfCriN,d:state.lfCri});
+  state.pn[g].cri=cand.length?cand[Math.floor(Math.random()*Math.min(10,cand.length))][1]:null;state.pn[g].criN=state.cur.n;
+  ls.set(PG[g].kCri,{n:state.pn[g].criN,d:state.pn[g].cri});
 }
-/* Regra dos 14 pontos: dois jogos só fazem 14+ no mesmo sorteio se dividirem 13 ou mais dezenas.
-   Com no máximo 12 em comum, cada jogo tem a sua própria chance de 14 pontos (nenhuma se repete),
-   que é o máximo matemático para a quantidade de jogos. */
-const LF_LIM14=12;
-function genLotoNovo(qtd,base){
-  lfParidade();const w=lfPeso(base),{q}=lfAtual(),out=[],sets=[],use=Array(26).fill(0),keys=new Set([base.join()]);
-  const add=j=>{const h=new Uint8Array(26);j.forEach(v=>h[v]=1);sets.push(h)};add(base);
-  const qn=q?(()=>{const v=range(1,25).map(n=>q[n]),lo=Math.min(...v),hi=Math.max(...v);return n=>(q[n]-lo)/Math.max(1e-9,hi-lo)})():()=>.5;
+function lfCriar(){pnCriar(state.g==='mega'?'mega':'loto')}
+/* gerador com cerco */
+function genPainel(g,qtd,base){
+  if(g==='mega'&&estiloMega()==='conc')return genMegaConc(qtd,base);
+  pnRegras(g);const M=PG[g].MAX,w=pnPeso(g,base),q=forcaG(g),out=[],sets=[],use=Array(M+1).fill(0),keys=new Set([base.join()]),N=PG[g].N;
+  const add=j=>{const h=new Uint8Array(M+1);j.forEach(v=>h[v]=1);sets.push(h)};add(base);
+  /* Mega Sena: cerca as dezenas mais fortes (o tamanho do cerco cresce com a quantidade de jogos) */
+  let pool=null;if(g==='mega'){const tam=Math.min(60,Math.max(24,18+Math.ceil(qtd/2)));pool=[...new Set([...base,...range(1,60).sort((a,b)=>w(b)-w(a)).slice(0,tam)])].sort(num)}
   for(let k=0;k<qtd;k++){
     let best=null,bp=Infinity;const tent=qtd>60?400:800;
-    for(const lim of [LF_LIM14,13]){
+    for(const [lim,pl,reg] of (g==='mega'?[[3,pool,true],[3,null,true],[3,null,false],[4,null,false]]:[[12,null,true],[13,null,true]])){
       for(let a=0;a<tent;a++){
-        const j=lfSorteia(w,use),key=j.join();if(keys.has(key)||!regraOk(j))continue;
-        let ok=true,pen=2.2*(1-ajuste('loto',j))+.8*(1-j.reduce((x,v)=>x+qn(v),0)/15);
-        const nb=inter(j,base);if(nb<11)pen+=.5*(11-nb);
+        const j=pnSorteia(g,w,use,pl),key=j.join();if(keys.has(key)||(reg&&!regraG(g,j)))continue;
+        let ok=true,pen=2.2*(1-ajuste(g,j))+.8*(1-j.reduce((x,v)=>x+q[v],0)/N);
+        if(g==='loto'){const nb=inter(j,base);if(nb<11)pen+=.5*(11-nb)}
         for(const h of sets){let ov=0;for(const v of j)if(h[v])ov++;if(ov>lim){ok=false;break}if(ov===lim)pen+=.08}
         if(!ok)continue;if(pen<bp){bp=pen;best=j}
       }
@@ -1306,106 +1340,120 @@ function genLotoNovo(qtd,base){
   }
   return out;
 }
-/* Palpite inteligente: o jogo que o modelo calibrado (tendência de até 60 concursos,
-   testado nos concursos anteriores) considera mais provável, dentro do melhor padrão
-   de soma e de ímpares e pares. Fica fixo para cada concurso. */
-state.lfPal=null;{const c=ls.get('es-lf-pal');if(c&&Array.isArray(c.d))state.lfPal=c}
-function lfPalpite(){
-  if(state.lfPal&&state.lfPal.n===state.cur.n&&state.lfPal.D===lfDraws().length)return state.lfPal.d;
-  lfParidade();const{m,q}=lfAtual();let best=null;
-  if(m){const cand=[];for(let r=0;r<16;r++){const[sc,j]=lfBuild(m,LF.P,q,[],lfTop(q,[],r?0.6:0));cand.push([sc+(regraOk(j)?1:0),j])}
-    for(let t=0;t<1500;t++){const j=lfSorteia((v)=>.05+q[v]*q[v]*4);if(regraOk(j))cand.push([lfScore(m,LF.P,q,j)+1,j])}
-    cand.sort((a,b)=>b[0]-a[0]);best=cand[0][1]}
-  else best=[...state.lfCri||[]];
-  state.lfPal={n:state.cur.n,D:lfDraws().length,d:best};ls.set('es-lf-pal',state.lfPal);return best;
+function genLotoNovo(qtd,base){return genPainel('loto',qtd,base)}
+/* Palpite inteligente */
+function pnPalpite(g){
+  const P=state.pn[g].pal,D=drawsG(g).length;if(P&&P.n===state.cur.n&&P.D===D&&Array.isArray(P.d)&&P.d.length===PG[g].N)return P.d;
+  pnRegras(g);let best=null;
+  if(g==='loto'){const{m,q}=lfAtual();
+    if(m){const cand=[];for(let r=0;r<16;r++){const[sc,j]=lfBuild(m,LF.P,q,[],lfTop(q,[],r?0.6:0));cand.push([sc+(regraOk(j)?1:0),j])}
+      for(let t=0;t<1500;t++){const j=pnSorteia('loto',(v)=>.05+q[v]*q[v]*4);if(regraOk(j))cand.push([lfScore(m,LF.P,q,j)+1,j])}
+      cand.sort((a,b)=>b[0]-a[0]);best=cand[0][1]}}
+  else{const q=forcaG(g),cand=[];
+    for(let t=0;t<6000;t++){const j=pnSorteia(g,v=>.02+q[v]*q[v]*q[v]*6);if(!regraG(g,j))continue;cand.push([j.reduce((a,v)=>a+q[v],0)+.5*ajuste(g,j),j])}
+    cand.sort((a,b)=>b[0]-a[0]);best=cand.length?cand[0][1]:null}
+  if(!best)best=[...(state.pn[g].cri||[])];
+  state.pn[g].pal={n:state.cur.n,D,d:best};ls.set(PG[g].kPal,state.pn[g].pal);return best;
 }
+function lfPalpite(){return pnPalpite(state.g)}
+const pnG=()=>state.g;
+function lfLerMinhas(){const M=PG[pnG()].MAX;return[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=M)}
 function lfRenderPalpite(){
-  const pal=lfPalpite()||[],mn=new Set(lfLerMinhas());
+  const g=pnG(),pal=pnPalpite(g)||[],mn=new Set(lfLerMinhas()),N=PG[g].N;
   $('#lf-palpite').innerHTML=pal.map(v=>`<span class="ball${mn.has(v)?' usada':''}" role="button" tabindex="0" data-v="${v}" title="${mn.has(v)?'Já está em Minhas dezenas':'Passar '+pad(v)+' para Minhas dezenas'}">${pad(v)}</span>`).join('');
-  $('#lf-palinfo').innerHTML=pal.length?`<b>Palpite inteligente</b> para o próximo sorteio: as 15 dezenas que a análise considera mais prováveis (tendência de ${lfDraws().length} concursos, testada nos sorteios anteriores), com soma ${somaJ(pal)} e ${impJ(pal)} ímpares e ${15-impJ(pal)} pares. Toque numa dezena para passar para <b>Minhas dezenas</b>; as que já estão lá ficam apagadas.`:'';
+  $('#lf-palinfo').innerHTML=pal.length?`<b>Palpite inteligente</b> para o próximo sorteio: as ${N} dezenas que a análise considera mais prováveis (tendência de ${drawsG(g).length} concursos${g==='loto'?', testada nos sorteios anteriores':', com peso maior nos sorteios recentes'}), com soma ${somaJ(pal)} e ${impJ(pal)} ímpares e ${N-impJ(pal)} pares${g==='mega'?', espalhadas pelas linhas do volante':''}. Toque numa dezena para passar para <b>Minhas dezenas</b>; as que já estão lá ficam apagadas.`:'';
 }
-function lfPassar(vs){const ins=[...document.querySelectorAll('#lf-minhas input')],tem=new Set(lfLerMinhas());let falt=0;
-  for(const v of vs){if(tem.has(v))continue;const vazio=ins.find(i=>!(parseInt(i.value,10)>=1));if(!vazio){falt++;continue}vazio.value=pad(v);tem.add(v)}
-  {const vs=[...tem].sort(num);ins.forEach((i,k)=>i.value=vs[k]?pad(vs[k]):'')}
-  ls.set('es-lf-minhas',ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
-  if(falt){$('#an-msg').className='status warn';$('#an-msg').textContent='Minhas dezenas já tem 15 dezenas. Apague uma para colocar outra.'}}
+function lfPassar(vs){const g=pnG(),N=PG[g].N,ins=[...document.querySelectorAll('#lf-minhas input')],tem=new Set(lfLerMinhas());let falt=0;
+  for(const v of vs){if(tem.has(v))continue;if(tem.size>=N){falt++;continue}tem.add(v)}
+  {const s2=[...tem].sort(num);ins.forEach((i,k)=>i.value=s2[k]?pad(s2[k]):'')}
+  ls.set(PG[g].kMin,ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
+  if(falt){$('#an-msg').className='status warn';$('#an-msg').textContent=`Minhas dezenas já tem ${N} dezenas. Apague uma para colocar outra.`}}
 $('#lf-palpite').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)lfPassar([+b.dataset.v])});
 $('#lf-palpite').addEventListener('keydown',e=>{const b=e.target.closest('[data-v]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lfPassar([+b.dataset.v])}});
 $('#lf-pal-todo').addEventListener('click',()=>lfPassar(lfPalpite()||[]));
-function lfLerMinhas(){return[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=25)}
-function lfPerfilTxt(j,nome){const o=impJ(j),so=somaJ(j),ok=regraOk(j);
-  return `${nome}: soma <b>${so}</b> ${so>=150&&so<=210?'✔':'(fora de 150 a 210)'} · <b>${o}</b> ímpares e <b>${15-o}</b> pares ${o===LF_REGRA.imp?'✔':'(o melhor padrão agora é '+LF_REGRA.imp+' e '+LF_REGRA.par+')'}${ok?'':' · Os jogos gerados seguem o padrão mesmo assim.'}`}
-function lfVal(){const p=preco('loto'),inp=$('#lf-val');if(document.activeElement!==inp)inp.value=p?p.toFixed(2).replace('.',','):'';
-  const n=state.an.loto.length>1?state.an.loto.length:0,q=n||qtdDe($('#lf-qtd'),AN_MAX);$('#lf-tot').innerHTML=`VALOR TOTAL DOS JOGOS<b>${brl(p*q)}</b>${n?'':'<small style="display:block;font-size:12px">'+q+' jogo'+(q>1?'s':'')+' escolhido'+(q>1?'s':'')+'</small>'}`}
-function lfOrdem(){const fe=$('#fe-box'),games=$('#an-games'),msg=$('#an-msg');if(state.g==='loto'){if(games.nextElementSibling!==fe)games.after(fe)}else if(msg.previousElementSibling!==fe)msg.before(fe)}
+function lfPerfilTxt(j,nome,g){g=g||pnG();const R=REGRA[g],N=PG[g].N,o=impJ(j),so=somaJ(j),ok=regraG(g,j);
+  return `${nome}: soma <b>${so}</b> ${so>=R.somaMin&&so<=R.somaMax?'✔':'(fora de '+R.somaMin+' a '+R.somaMax+')'} · <b>${o}</b> ímpares e <b>${N-o}</b> pares ${o===R.imp?'✔':'(o melhor padrão agora é '+R.imp+' e '+R.par+')'}${g==='mega'?' · '+(linhaJ(j)<=2?'espalhadas pelas linhas ✔':'mais de 2 dezenas na mesma linha do volante'):''}${ok?'':' · Os jogos gerados seguem o padrão mesmo assim.'}`}
+function lfVal(){const g=pnG(),p=preco(g),inp=$('#lf-val');if(document.activeElement!==inp)inp.value=p?p.toFixed(2).replace('.',','):'';
+  const n=state.an[g].length>1?state.an[g].length:0,q=n||qtdDe($('#lf-qtd'),AN_MAX);$('#lf-tot').innerHTML=`VALOR TOTAL DOS JOGOS<b>${brl(p*q)}</b>${n?'':'<small style="display:block;font-size:12px">'+q+' jogo'+(q>1?'s':'')+' escolhido'+(q>1?'s':'')+'</small>'}`}
+function lfOrdem(){const fe=$('#fe-box'),games=$('#an-games');if(games.nextElementSibling!==fe)games.after(fe)}
+let pnMinG='';
+function pnMontarMinhas(g){
+  const N=PG[g].N,M=PG[g].MAX,m=pnMinhasSalvas(g),box=$('#lf-minhas');pnMinG=g;box.style.setProperty('--n',N);
+  box.innerHTML=range(0,N-1).map(i=>`<input inputmode="numeric" maxlength="2" aria-label="Minha dezena ${i+1}" value="${m[i]?pad(m[i]):''}">`).join('');
+  const ins=[...box.querySelectorAll('input')],salva=()=>ls.set(PG[g].kMin,ins.map(i=>parseInt(i.value,10)||0));
+  const ordenar=()=>{const vs=[...new Set(ins.map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=M))].sort(num),dup=ins.filter(i=>parseInt(i.value,10)>=1).length>vs.length;
+    ins.forEach((i,k)=>{i.value=vs[k]?pad(vs[k]):'';i.classList.remove('bad')});salva();lfRenderPalpite();
+    if(dup){$('#an-msg').className='status warn';$('#an-msg').textContent='Essa dezena já estava em Minhas dezenas e não foi repetida.'}
+    return ins.find(i=>!i.value)||null};
+  const dig1=+String(M)[0];
+  ins.forEach((el,i)=>{
+    el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,2);const t=el.value;
+      if(t.length===2||(t.length===1&&+t>dig1)){const n=+t;if(!(n>=1&&n<=M)){el.classList.add('bad');return}const vz=ordenar();if(vz)vz.focus();else el.blur()}else salva()});
+    el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&i>0){ins[i-1].focus();e.preventDefault()}if(e.key==='Enter'){e.preventDefault();const vz=ordenar();if(vz)vz.focus();else el.blur()}});
+    el.addEventListener('change',()=>{const n=parseInt(el.value,10);if(n>=1&&n<=M||!el.value)ordenar()});
+    el.addEventListener('focus',()=>el.select())});
+}
 function renderLoto(){
-  lfOrdem();if(state.g!=='loto'||!state.st)return;
-  if(!state.lfCri||state.lfCriN!==state.cur.n&&!state.an.loto.length)lfCriar();
-  const cri=state.lfCri||[],f=state.st.f;
+  lfOrdem();const g=pnG();if(!state.st||!state.cur)return;
+  if(g==='mega')mgPrefetch();
+  if(!state.pn[g].cri||state.pn[g].criN!==state.cur.n&&!state.an[g].length)pnCriar(g);
+  const cri=state.pn[g].cri||[],f=state.st.f,N=PG[g].N,R=REGRA[g];
+  ['#lf-rep','#lf-criadas','#lf-palpite','#lf-minhas'].forEach(s=>$(s).style.setProperty('--n',N));
   $('#lf-rep').innerHTML=cri.map(v=>`<span class="lfrep" title="A dezena ${pad(v)} saiu ${f[v]} vezes nos ${state.last.length} concursos">${f[v]}x</span>`).join('');
   $('#lf-criadas').innerHTML=cri.map(v=>ball(v)).join('');
-  if(!$('#lf-minhas').children.length){const m=lfMinhasSalvas();$('#lf-minhas').innerHTML=range(0,14).map(i=>`<input inputmode="numeric" maxlength="2" aria-label="Minha dezena ${i+1}" value="${m[i]?pad(m[i]):''}">`).join('');
-    const ins=[...$('#lf-minhas').querySelectorAll('input')];
-    const ordenar=()=>{const vs=[...new Set(ins.map(i=>parseInt(i.value,10)).filter(v=>v>=1&&v<=25))].sort(num),dup=ins.filter(i=>parseInt(i.value,10)>=1).length>vs.length;
-      ins.forEach((i,k)=>{i.value=vs[k]?pad(vs[k]):'';i.classList.remove('bad')});ls.set('es-lf-minhas',ins.map(i=>parseInt(i.value,10)||0));lfRenderPalpite();
-      if(dup){$('#an-msg').className='status warn';$('#an-msg').textContent='Essa dezena já estava em Minhas dezenas e não foi repetida.'}
-      const vz=ins.find(i=>!i.value);return vz||null};
-    ins.forEach((el,i)=>{
-      el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,2);const t=el.value;if(t.length===2||(t.length===1&&+t>=3)){const n=+t;if(!(n>=1&&n<=25)){el.classList.add('bad');return}const vz=ordenar();if(vz){vz.focus()}else el.blur()}});
-      el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&i>0){ins[i-1].focus();e.preventDefault()}if(e.key==='Enter'){e.preventDefault();const vz=ordenar();if(vz)vz.focus();else el.blur()}});
-      el.addEventListener('change',()=>{const n=parseInt(el.value,10);if(n>=1&&n<=25||!el.value)ordenar()});
-      el.addEventListener('focus',()=>el.select())});
-    $('#lf-minhas').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const v=lfLerMinhas();ls.set('es-lf-minhas',[...document.querySelectorAll('#lf-minhas input')].map(i=>parseInt(i.value,10)||0));
-      document.querySelectorAll('#lf-minhas input').forEach(i=>{const n=parseInt(i.value,10);i.classList.toggle('bad',!!i.value&&(!(n>=1&&n<=25)||v.filter(x=>x===n).length>1))});lfRenderPalpite()}))}
-  const r=lfResumo(),pp=lfParidade(),dist=r.top.slice(0,3).map(([o,n])=>`${o} ímpares e ${15-o} pares (${n}x)`).join(', '),nm=lfDraws().length;
-  $('#lf-info').innerHTML=`<b>Nos ${r.L} concursos analisados</b> (contando o concurso ${state.cur.n}): soma média <b>${r.media}</b> (de ${r.min} a ${r.max}); ${r.dentro} de ${r.L} concursos tiveram soma entre 150 e 210. Ímpares e pares que mais saíram: ${dist}. <b>Melhor padrão agora: ${pp.imp} ímpares e ${15-pp.imp} pares</b> (o que mais saiu em ${pp.L} concursos; muda sozinho a cada sorteio). As <b>Dezenas criadas</b> juntam tudo da análise: as que mais saíram, as que menos saíram, as que mais repetiram, as que podem sair${nm>r.L?` e a tendência de ${nm} concursos`:''}, com 15 dezenas, soma de 150 a 210 e ${pp.imp} ímpares e ${15-pp.imp} pares. O número em azul é quantas vezes cada dezena saiu nos ${r.L} concursos.`;
-  $('#lf-perfil').innerHTML=cri.length?lfPerfilTxt(cri,'Dezenas criadas'):'';
-  lfRenderPalpite();
-  lfVal();
+  if(pnMinG!==g)pnMontarMinhas(g);
+  const r=pnResumo(g),pp=pnRegras(g),dist=r.top.slice(0,3).map(([o,n])=>`${o} ímpares e ${N-o} pares (${n}x)`).join(', '),nm=drawsG(g).length;
+  $('#lf-info').innerHTML=`<b>Nos ${r.L} concursos analisados</b> (contando o concurso ${state.cur.n}): soma média <b>${r.media}</b> (de ${r.min} a ${r.max}); ${r.dentro} de ${r.L} concursos tiveram soma entre ${R.somaMin} e ${R.somaMax}${g==='mega'?' (a faixa onde caem 70% dos sorteios)':''}. Ímpares e pares que mais saíram: ${dist}. <b>Melhor padrão agora: ${pp.imp} ímpares e ${N-pp.imp} pares</b> (o que mais saiu em ${pp.L} concursos; muda sozinho a cada sorteio). As <b>Dezenas criadas</b> juntam tudo da análise: as que mais saíram, as que menos saíram, as que mais repetiram, as que podem sair${nm>r.L?` e a tendência de ${nm} concursos`:''}, com ${N} dezenas, soma de ${R.somaMin} a ${R.somaMax} e ${pp.imp} ímpares e ${N-pp.imp} pares${g==='mega'?', no máximo 2 por linha do volante':''}. O número em azul é quantas vezes cada dezena saiu nos ${r.L} concursos.`;
+  $('#lf-perfil').innerHTML=cri.length?lfPerfilTxt(cri,'Dezenas criadas',g):'';
+  $('#lf-estilo').value=estiloMega();$('#lf-estilo-d').textContent=ESTILO_TXT2[estiloMega()];
+  lfRenderPalpite();lfVal();
 }
-$('#lf-outras').addEventListener('click',()=>{if(!state.st)return;lfCriar();renderLoto()});
-$('#lf-limpa-minhas').addEventListener('click',()=>{document.querySelectorAll('#lf-minhas input').forEach(i=>{i.value='';i.classList.remove('bad')});ls.set('es-lf-minhas',[]);
-  const g='loto';state.mp[g]=null;state.an[g]=[];salvarAnalise(g);$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';
-  $('#an-msg').className='status';$('#an-msg').textContent='Minhas dezenas, MEU JOGO e os jogos foram apagados. Monte de novo e toque em FAZER JOGO.';renderAnalise();lfVal();$('#lf-minhas input').focus()});
-function lfMeuJogo(j,orig){const g='loto';state.mp[g]=[...j].sort(num);state.mpN[g]=state.cur.n;state.an[g]=[state.mp[g]];salvarAnalise(g);
-  $('#an-msg').className='status';$('#an-msg').innerHTML=`MEU JOGO montado com as ${orig}. `+lfPerfilTxt(state.mp[g],'MEU JOGO')+' Agora escolha QUANTOS JOGOS e toque em GERAR JOGOS.';
-  $('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise();lfVal();
+$('#lf-outras').addEventListener('click',()=>{if(!state.st)return;pnCriar(pnG());renderLoto()});
+function pnLimparConf(){$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent=''}
+$('#lf-limpa-minhas').addEventListener('click',()=>{const g=pnG();document.querySelectorAll('#lf-minhas input').forEach(i=>{i.value='';i.classList.remove('bad')});ls.set(PG[g].kMin,[]);
+  state.mp[g]=null;state.an[g]=[];salvarAnalise(g);pnLimparConf();
+  $('#an-msg').className='status';$('#an-msg').textContent='Minhas dezenas, MEU JOGO e os jogos foram apagados. Monte de novo e toque em FAZER JOGO.';renderAnalise();lfVal();lfRenderPalpite();$('#lf-minhas input').focus()});
+function lfMeuJogo(j,orig){const g=pnG();state.mp[g]=[...j].sort(num);state.mpN[g]=state.cur.n;state.an[g]=[state.mp[g]];salvarAnalise(g);
+  $('#an-msg').className='status';$('#an-msg').innerHTML=`MEU JOGO montado com as ${orig}. `+lfPerfilTxt(state.mp[g],'MEU JOGO',g)+' Agora escolha QUANTOS JOGOS e toque em GERAR JOGOS.';
+  pnLimparConf();renderAnalise();lfVal();
   setTimeout(()=>$('#an-msg').scrollIntoView({behavior:'smooth',block:'start'}),60);}
-$('#lf-mine').addEventListener('click',()=>{const v=lfLerMinhas();
-  if(v.length!==15||new Set(v).size!==15){$('#an-msg').className='status warn';$('#an-msg').textContent=`Digite 15 dezenas diferentes, de 01 a 25, em Minhas dezenas (agora tem ${new Set(v).size}).`;$('#lf-minhas input').focus?.();return}
+$('#lf-mine').addEventListener('click',()=>{const g=pnG(),N=PG[g].N,v=lfLerMinhas();
+  if(v.length!==N||new Set(v).size!==N){$('#an-msg').className='status warn';$('#an-msg').textContent=`Digite ${N} dezenas diferentes, de 01 a ${PG[g].MAX}, em Minhas dezenas (agora tem ${new Set(v).size}).`;$('#lf-minhas input').focus?.();return}
   lfMeuJogo(v,'Minhas dezenas')});
-$('#lf-cri').addEventListener('click',()=>{if(!state.st)return;if(!state.lfCri||!state.lfCri.length)lfCriar();if(!state.lfCri){$('#an-msg').className='status warn';$('#an-msg').textContent='Ainda carregando os resultados. Tente de novo em alguns segundos.';return}lfMeuJogo(state.lfCri,'Dezenas criadas')});
+$('#lf-cri').addEventListener('click',()=>{if(!state.st)return;const g=pnG();if(!state.pn[g].cri||!state.pn[g].cri.length)pnCriar(g);if(!state.pn[g].cri){$('#an-msg').className='status warn';$('#an-msg').textContent='Ainda carregando os resultados. Tente de novo em alguns segundos.';return}lfMeuJogo(state.pn[g].cri,'Dezenas criadas')});
 $('#lf-qtd').addEventListener('change',e=>{qtdDe(e.target,AN_MAX);lfVal()});
 $('#lf-qtd').addEventListener('input',()=>lfVal());
-$('#lf-val').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(/[^\d,.]/g,'').replace(',','.')),m=ls.get('es-preco')||{};
-  if(v>0&&v<10000&&Math.abs(v-precoAuto('loto'))>0.001)m.loto=Math.round(v*100)/100;else delete m.loto;ls.set('es-preco',m);renderPrecos();lfVal()});
+$('#lf-val').addEventListener('change',e=>{const g=pnG(),v=parseFloat(String(e.target.value).replace(/[^\d,.]/g,'').replace(',','.')),m=ls.get('es-preco')||{};
+  if(v>0&&v<10000&&Math.abs(v-precoAuto(g))>0.001)m[g]=Math.round(v*100)/100;else delete m[g];ls.set('es-preco',m);renderPrecos();lfVal()});
 $('#lf-val').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+const ESTILO_TXT2={esp:'Espalhada: cerca as dezenas mais fortes e dois jogos nunca dividem mais de 3 dezenas. É a maior chance de pelo menos uma quina.',conc:'Concentrada no MEU JOGO: 12 dezenas (as 6 do MEU JOGO e mais 6 fortes). Quando o sorteio cai nelas, aparecem várias quadras e quinas juntas.'};
+$('#lf-estilo').addEventListener('change',e=>{ls.set('es-estilo',e.target.value);$('#lf-estilo-d').textContent=ESTILO_TXT2[e.target.value]});
 $('#lf-go').addEventListener('click',()=>{
-  if(!state.st)return;const g='loto',q=qtdDe($('#lf-qtd'),AN_MAX);
+  if(!state.st)return;const g=pnG(),q=qtdDe($('#lf-qtd'),AN_MAX),R=REGRA[g],N=PG[g].N;
   if(!state.mp[g]){$('#an-msg').className='status warn';$('#an-msg').textContent='Primeiro toque em FAZER JOGO MINHAS DEZENAS ou em FAZER JOGO DEZENAS CRIADAS para montar o MEU JOGO.';return}
   $('#lf-go').disabled=true;$('#lf-go').textContent='GERANDO…';
   setTimeout(()=>{
-    const base=state.mp[g],jogos=[base,...genLotoNovo(q-1,base)];state.an[g]=jogos;salvarAnalise(g);
+    const base=state.mp[g],jogos=[base,...genPainel(g,q-1,base)];state.an[g]=jogos;state.mpN[g]=state.cur.n;salvarAnalise(g);
     $('#lf-go').disabled=false;$('#lf-go').textContent='GERAR JOGOS';
     $('#an-msg').className='status'+(jogos.length<q?' warn':'');
-    $('#an-msg').textContent=`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: MEU JOGO${jogos.length>1?` e do JOGO 2 ao JOGO ${jogos.length}`:''}. Todos os jogos gerados têm 15 dezenas sem repetir, soma entre 150 e 210, ${LF_REGRA.imp} ímpares e ${LF_REGRA.par} pares, e nenhum jogo se repete. Dois jogos nunca têm mais de ${LF_LIM14} dezenas em comum: assim cada jogo tem a sua própria chance de 14 pontos. A conferência está logo abaixo.`;
+    const conc=g==='mega'&&estiloMega()==='conc';
+    $('#an-msg').textContent=`${jogos.length} jogo${jogos.length>1?'s':''} na aposta: MEU JOGO${jogos.length>1?` e do JOGO 2 ao JOGO ${jogos.length}`:''}, gravados até você apagar. `+(conc?`Os jogos ficam concentrados em 12 dezenas: as do MEU JOGO e mais 6 fortes da análise.`:`Todos os jogos gerados têm ${N} dezenas sem repetir, soma entre ${R.somaMin} e ${R.somaMax} e ${R.imp} ímpares e ${R.par} pares${g==='mega'?', espalhadas pelas linhas do volante':''}. Dois jogos nunca têm mais de ${PG[g].lim} dezenas em comum: assim cada jogo tem a sua própria chance de ${PG[g].meta}.`)+' A conferência está logo abaixo.';
     renderAnalise();lfVal();preencherConcursos(true);conferirAnalise();
   },20);
 });
-$('#lf-clear').addEventListener('click',()=>{const g='loto';state.an[g]=state.mp[g]?[state.mp[g]]:[];salvarAnalise(g);$('#an-msg').className='status';$('#an-msg').textContent='Jogos apagados. O MEU JOGO continua montado.';$('#fe-info').textContent='';$('#fe-dz').innerHTML='';$('#an-ctab').innerHTML='';$('#an-csum').textContent='';renderAnalise();lfVal()});
-const CAIXA_URL='https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil';
+$('#lf-clear').addEventListener('click',()=>{const g=pnG();state.an[g]=state.mp[g]?[state.mp[g]]:[];salvarAnalise(g);$('#an-msg').className='status';$('#an-msg').textContent='Jogos apagados. O MEU JOGO continua montado.';pnLimparConf();renderAnalise();lfVal()});
+const txtJogos=g=>`${PG[g].nome} — Aplicativo Estratégia e Sorte\n`+state.an[g].map((x,i)=>(i===0?'MEU JOGO: ':`JOGO ${i+1}: `)+x.map(pad).join(' ')).join('\n');
 $('#lf-caixa').addEventListener('click',async()=>{
-  const j=state.an.loto,txt='LotoFácil — Aplicativo Estratégia e Sorte\n'+j.map((x,i)=>(i===0?'MEU JOGO: ':`JOGO ${i+1}: `)+x.map(pad).join(' ')).join('\n');
-  const w=window.open(CAIXA_URL,'_blank');try{if(w)w.opener=null}catch(e){}
-  if(j.length){try{await navigator.clipboard.writeText(txt)}catch(e){}}
-  $('#an-msg').className='status';$('#an-msg').innerHTML=(w?'Abri o site oficial <b>Loterias Online da CAIXA</b> numa nova janela. ':'Não consegui abrir a janela. Toque aqui: <a href="'+CAIXA_URL+'" target="_blank" rel="noopener">Loterias Online da CAIXA</a>. ')+(j.length?`Os ${j.length} jogos foram copiados. No site, entre com a sua conta e marque as dezenas de cada jogo (o site da Caixa não recebe jogos colados). Pelo site, a compra mínima é de R$ 30,00.`:'Gere os jogos antes para copiar as dezenas.');
+  const g=pnG(),j=state.an[g],url='https://www.loteriasonline.caixa.gov.br/silce-web/#/'+PG[g].caixa;
+  const w=window.open(url,'_blank');try{if(w)w.opener=null}catch(e){}
+  if(j.length){try{await navigator.clipboard.writeText(txtJogos(g))}catch(e){}}
+  $('#an-msg').className='status';$('#an-msg').innerHTML=(w?'Abri o site oficial <b>Loterias Online da CAIXA</b> numa nova janela. ':'Não consegui abrir a janela. Toque aqui: <a href="'+url+'" target="_blank" rel="noopener">Loterias Online da CAIXA</a>. ')+(j.length?`Os ${j.length} jogos foram copiados. No site, entre com a sua conta e marque as dezenas de cada jogo (o site da Caixa não recebe jogos colados). Pelo site, a compra mínima é de R$ 30,00.`:'Gere os jogos antes para copiar as dezenas.');
 });
-$('#lf-copy').addEventListener('click',async()=>{const j=state.an.loto;if(!j.length)return;
-  const txt='LotoFácil — Aplicativo Estratégia e Sorte\n'+j.map((x,i)=>(i===0?'MEU JOGO: ':`JOGO ${i+1}: `)+x.map(pad).join(' ')).join('\n');
+$('#lf-copy').addEventListener('click',async()=>{const g=pnG();if(!state.an[g].length)return;const txt=txtJogos(g);
   try{await navigator.clipboard.writeText(txt);$('#lf-copy').textContent='COPIADO!'}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('#lf-copy').textContent='COPIADO!'}catch(_){}t.remove()}
   setTimeout(()=>$('#lf-copy').textContent='COPIAR JOGOS',1800)});
 function notaAn(g){const c=CFG[g];if(g==='loto')return 'Análise dos '+AN_N.loto+' últimos concursos (e a tendência de até '+LF.quer+'), sempre contando com o sorteio escolhido: frequência de cada dezena, ímpares e pares e soma de cada concurso (veja em Ver os concursos analisados). As <b>Dezenas criadas</b> já juntam tudo: as que mais saíram, menos saíram, mais repetiram e podem sair. <b>Criar outras dezenas</b> faz outra combinação com a mesma análise. <b>FAZER JOGO MINHAS DEZENAS</b> leva para o MEU JOGO as 15 dezenas que você digitar. <b>FAZER JOGO DEZENAS CRIADAS</b> leva as Dezenas criadas. Escolha <b>QUANTOS JOGOS</b> (de 1 a 180, contando o MEU JOGO) e toque em <b>GERAR JOGOS</b>: aparecem do JOGO 2 em diante, todos com 15 dezenas sem repetir, soma de 150 a 210 e o melhor padrão de ímpares e pares da análise. O <b>FECHAMENTO</b> usa o MEU JOGO mais as dezenas extras dos quadros.';
-  if(g==='mega')return 'Análise dos '+AN_N.mega+' últimos concursos, contando com o sorteio escolhido. “Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> sorteia dezenas diferentes em cada quadro. <b>Os quatro quadros juntos</b> monta sozinho um jogo de 6 com pelo menos uma dezena de cada quadro; ele é o <b>Jogo 1</b> da aposta. <b>GERAR JOGO</b> sorteia de novo os quatro quadros. Escolha quantos jogos quer (de 1 a 180, contando o Jogo 1) e toque em <b>GERAR JOGOS</b>: os outros jogos partem do jogo base e das dezenas dos quatro quadros, sem repetir, conforme o <b>Estilo dos jogos</b>: <b>Concentrado no Jogo 1</b> usa 12 dezenas (as 6 do Jogo 1 e mais 6 dos quadros), e os acertos aparecem juntos quando o sorteio cai nelas; <b>Espalhado</b> usa todas as dezenas dos quadros e dois jogos nunca dividem mais de 3, o que dá a maior chance de pelo menos uma quina. O <b>FECHAMENTO</b> usa o jogo base mais as dezenas extras dos quadros.';return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
+  if(g==='mega')return 'Análise dos '+AN_N.mega+' últimos concursos (e a tendência de até 60, com peso maior nos sorteios recentes), sempre contando com o sorteio escolhido: frequência de cada dezena, ímpares e pares, soma e espalhamento pelas linhas do volante (veja em Ver os concursos analisados). As <b>Dezenas criadas</b> já juntam tudo: as que mais saíram, menos saíram, mais repetiram e podem sair. O <b>Palpite inteligente</b> são as 6 dezenas mais fortes dentro do melhor padrão. <b>FAZER JOGO MINHAS DEZENAS</b> leva para o MEU JOGO as 6 dezenas que você digitar. <b>FAZER JOGO DEZENAS CRIADAS</b> leva as Dezenas criadas. Escolha a <b>ESTRATÉGIA</b> e <b>QUANTOS JOGOS</b> (de 1 a 180, contando o MEU JOGO) e toque em <b>GERAR JOGOS</b>. Na estratégia <b>Espalhada</b>, os jogos cercam as dezenas mais fortes e dois jogos nunca dividem mais de 3 dezenas: cada jogo tem a sua própria chance de quina. Os jogos ficam gravados até você apagar e são conferidos sozinhos quando sai o resultado. O <b>FECHAMENTO</b> usa o MEU JOGO mais dezenas extras fortes.';return '“Mais repetiram” conta quantas vezes o número saiu em dois concursos seguidos. “Podem sair” combina frequência (com peso maior para os sorteios mais recentes) e atraso. <b>GERAR DEZENAS</b> funciona como um sorteio: a cada toque aparecem dezenas diferentes (quando o quadro tem menos dezenas que o jogo, a análise completa e essas aparecem em cinza). Em <b>Os três quadros juntos</b>, <b>GERAR JOGO</b> soma as dezenas sorteadas nos três quadros e monta um jogo de '+c.pick+' (as que saíram em mais quadros têm prioridade). Depois escolha quantos jogos quer (de 1 a 180) e toque em <b>GERAR JOGO</b>: os jogos usam só as dezenas sorteadas nos três quadros e nenhum se repete.'}
 function rotAnGo(){return state.g==='mega'?'GERAR JOGOS':'GERAR JOGO'}
 function renderAnTotal(){const g=state.g,n=state.an[g].length,p=preco(g);$('#an-tot').innerHTML=n?`Total de ${n} jogo${n>1?'s':''}<b>${brl(p*n)}</b>`:`Valor de 1 jogo<b>${brl(p)}</b>`}
 function renderAnalise(){
@@ -1413,7 +1461,6 @@ function renderAnalise(){
   const base=state.mp[g],lj=state.lj[g];
   document.querySelectorAll('[data-lista]').forEach(b=>b.textContent='GERAR DEZENAS');
   const mg=g==='mega';
-  if(mg&&!state.mp.mega)autoMega(false);
   $('#mp-h').textContent=mg?'Os quatro quadros juntos':'Os três quadros juntos';
   $('#mp-make').textContent='GERAR JOGO';
   $('#cf-h').textContent='CONFERIDOR DE JOGOS';
@@ -1426,8 +1473,8 @@ function renderAnalise(){
     :`Toque em GERAR DEZENAS nos três quadros (Menos saíram${lj.menos?' ✔':''}, Mais repetiram${lj.rept?' ✔':''}, Podem sair${lj.pode?' ✔':''}) e depois em GERAR JOGO: as dezenas sorteadas são somadas num jogo de ${c.pick}.`;
   $('#mp-base').innerHTML=base?base.map(v=>ball(v,'sm')).join(''):'';
   const jogos=state.an[g];
-  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>${!mg&&i===0&&base&&j.join()===base.join()?'MEU JOGO':'JOGO '+(i+1)+(mg&&i===0&&base&&j.join()===base.join()?' ★':'')}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?`<p class="note">${mg?'★ Jogo 1: o jogo de Os quatro quadros juntos. ':''}Em cor cheia: dezenas do ${mg?'jogo de Os quatro quadros juntos':'MEU JOGO'}. Em cinza: as outras dezenas usadas.</p>`:'')
-    :(!mg?`<p class="empty">Toque em FAZER JOGO MINHAS DEZENAS ou FAZER JOGO DEZENAS CRIADAS para montar o MEU JOGO. Depois escolha QUANTOS JOGOS (de 1 a ${AN_MAX}) e toque em GERAR JOGOS.</p>`:mg?`<p class="empty">Escolha quantos jogos quer (de 1 a ${AN_MAX}, contando o jogo dos quatro quadros) e toque em GERAR JOGOS.</p>`:`<p class="empty">${base?'E':'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGO.</p>`);
+  $('#an-games').innerHTML=jogos.length?jogos.map((j,i)=>`<div class="game"><span>${i===0&&base&&j.join()===base.join()?'MEU JOGO':'JOGO '+(i+1)}:</span><div class="balls">${j.map(v=>ball(v,'sm'+(base&&!base.includes(v)?' off':''))).join('')}</div></div>`).join('')+(base?`<p class="note">Em cor cheia: dezenas do MEU JOGO. Em cinza: as outras dezenas usadas.</p>`:'')
+    :(true?`<p class="empty">Toque em FAZER JOGO MINHAS DEZENAS ou FAZER JOGO DEZENAS CRIADAS para montar o MEU JOGO. Depois escolha QUANTOS JOGOS (de 1 a ${AN_MAX}) e toque em GERAR JOGOS.</p>`:mg?`<p class="empty">Escolha quantos jogos quer (de 1 a ${AN_MAX}, contando o jogo dos quatro quadros) e toque em GERAR JOGOS.</p>`:`<p class="empty">${base?'E':'Toque em GERAR JOGO no quadro Os três quadros juntos. Depois e'}scolha quantos jogos quer (de 1 a ${AN_MAX}) e toque em GERAR JOGO.</p>`);
   renderAnTotal();
 }
 $('#mp-make').addEventListener('click',()=>{
@@ -1472,8 +1519,8 @@ async function conferirAnalise0(){
   const rows=[];
   if(g==='mega'){
     const b=state.mp[g]?state.mp[g].join():'';
-    state.an[g].forEach((j,i)=>rows.push(['Jogo '+(i+1)+(i===0&&j.join()===b?' (quatro quadros)':''),j]));
-    if(!rows.length&&state.mp[g])rows.push(['Os quatro quadros juntos',state.mp[g]]);
+    state.an[g].forEach((j,i)=>rows.push([i===0&&j.join()===b?'Meu jogo':'Jogo '+(i+1),j]));
+    if(!rows.length&&state.mp[g])rows.push(['Meu jogo',state.mp[g]]);
   }else{
     const b=state.mp[g]?state.mp[g].join():'';
     state.an[g].forEach((j,i)=>rows.push([i===0&&j.join()===b?'Meu jogo':'Jogo '+(i+1),j]));
@@ -1509,7 +1556,7 @@ function feMontar(){
   const g=state.g;if(feJogoMontado===g)return feChave()&&fePrevia();feJogoMontado=g;const o=FE_OPC[g];
   $('#fe-n').innerHTML=o.n.map(n=>`<option value="${n}"${n===o.nDef?' selected':''}>${n} dezenas</option>`).join('');
   $('#fe-t').innerHTML=o.t.map(([t,nm])=>`<option value="${t}"${t===o.tDef?' selected':''}>${nm}</option>`).join('');
-  $('#fe-lead').innerHTML=`Usa as ${CFG[g].pick} dezenas de <b>${g==='mega'?'Os quatro quadros juntos':'MEU JOGO'}</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as ${CFG[g].pick} dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz o prêmio garantido. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.`;
+  $('#fe-lead').innerHTML=`Usa as ${CFG[g].pick} dezenas de <b>MEU JOGO</b> e mais as dezenas extras que saíram nos sorteios dos quadros. <b>Garantia:</b> se as ${CFG[g].pick} dezenas sorteadas pela Caixa estiverem entre as dezenas do fechamento, pelo menos um jogo faz o prêmio garantido. A tela mostra também a chance real, comparada com a mesma quantidade de jogos comuns.`;
   $('#fe-info').textContent='';$('#fe-dz').innerHTML='';fePrevia();
 }
 function feChave(){const g=state.g,tab=FE_OPC[g].tab();let n=+$('#fe-n').value,t=+$('#fe-t').value;
@@ -1517,11 +1564,11 @@ function feChave(){const g=state.g,tab=FE_OPC[g].tab();let n=+$('#fe-n').value,t
 function fePrevia(){
   const g=state.g,tab=FE_OPC[g].tab(),k=feChave(),f=tab[k],[n,t]=k.split('-').map(Number),q=(f.e||f.j).length,p=preco(g);
   [...$('#fe-t').options].forEach(o=>o.disabled=!tab[n+'-'+o.value]);
-  $('#fe-prev').innerHTML=g==='mega'?`${n} dezenas (as 6 do jogo base + ${n-6} extras dos quadros) com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''} do fechamento + o jogo dos quatro quadros</b> (até ${brl((q+1)*p)}).`:`${n} dezenas (as 15 do MEU JOGO + ${n-15} extras dos quadros) com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''} do fechamento + o MEU JOGO</b> (até ${brl((q+1)*p)}).`+(g==='loto'&&n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':'');
+  $('#fe-prev').innerHTML=g==='mega'?`${n} dezenas (as 6 do MEU JOGO + ${n-6} extras fortes da análise) com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''} do fechamento + o MEU JOGO</b> (até ${brl((q+1)*p)}).`:`${n} dezenas (as 15 do MEU JOGO + ${n-15} extras dos quadros) com garantia de ${nomeT(g,t)}: <b>${q} jogo${q>1?'s':''} do fechamento + o MEU JOGO</b> (até ${brl((q+1)*p)}).`+(g==='loto'&&n===20?' Com 20 dezenas, a garantia de 14 pontos precisaria de 478 jogos (acima do limite do aplicativo).':'');
   return true;
 }
 function dezenasFechamento(g,n){
-  garantirTres(g);if(!state.mp[g])state.mp[g]=g==='loto'&&state.lfCri?[...state.lfCri]:jogoSoma(g);
+  garantirTres(g);if(!state.mp[g])state.mp[g]=state.pn&&state.pn[g].cri?[...state.pn[g].cri]:jogoSoma(g);
   const base=[...state.mp[g]],{cnt}=somaTres(g),nt=notas(g),r={},mem=g==='mega'?memMega():Array(CFG[g].max+1).fill(0);
   const extras=range(1,CFG[g].max).filter(v=>!base.includes(v)).map(v=>(r[v]=Math.random(),v)).sort((a,b)=>cnt[b]-cnt[a]||mem[b]-mem[a]||nt[b]-nt[a]||r[a]-r[b]).slice(0,n-CFG[g].pick);
   return{base,extras,todas:[...base,...extras]};
@@ -1542,7 +1589,7 @@ $('#fe-go').addEventListener('click',()=>{
   $('#fe-dz').innerHTML=[...todas].sort(num).map(v=>ball(v,'sm'+(extras.includes(v)?' x':''))).join('');
   const linhas=FE_OPC[g].mostra.map(([tt,nm])=>{const pf=f['p'+tt],pe=1/(1-Math.pow(1-P1[g][tt],q));return `• Chance real de ${nm}: <b>${um(pf)}</b>. Com ${q} jogos comuns bem espalhados: ${um(pe)}.<br>`}).join('');
   $('#fe-info').className='status';
-  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${nomeT(g,t)}: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b>${q>qf?(g==='mega'?' O Jogo 1 é o dos quatro quadros e os outros '+qf+' são o fechamento.':' O primeiro é o MEU JOGO e os outros '+qf+' são o fechamento.'):''} As dezenas com contorno tracejado são as extras, tiradas dos quadros.<br>`+
+  $('#fe-info').innerHTML=`<b>Fechamento de ${n} dezenas, garantia de ${nomeT(g,t)}: ${q} jogo${q>1?'s':''} (${brl(q*p)}).</b>${q>qf?(g==='mega'?' O primeiro é o MEU JOGO e os outros '+qf+' são o fechamento.':' O primeiro é o MEU JOGO e os outros '+qf+' são o fechamento.'):''} As dezenas com contorno tracejado são as extras, tiradas dos quadros.<br>`+
     `• A garantia vale se as ${c.pick} sorteadas estiverem entre estas ${n} dezenas: chance de ${um(dentro)}.<br>`+linhas+
     `• Pelo mesmo valor, o fechamento troca um pouco de chance pela garantia. Nenhum método muda a chance de cada jogo: ${um(TOTAL[g])} de acertar ${g==='loto'?'os 15 pontos':'a sena'}.`;
   $('#an-msg').className='status';$('#an-msg').textContent=`Fechamento gerado: ${q} jogo${q>1?'s':''}. A conferência está logo abaixo.`;

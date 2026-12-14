@@ -7,11 +7,13 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.4.1",
+  versao: "2.5.0",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "Mega Sena: painel novo, igual ao da LotoFácil e com as regras da Mega Sena: Dezenas criadas, Palpite inteligente, Minhas dezenas, MEU JOGO, estratégia para a quina, prêmios no conferidor e botão da Caixa.",
+    "Mega Sena e LotoFácil: os jogos ficam gravados até você apagar e são conferidos sozinhos quando sai o resultado.",
     "LotoFácil: Minhas dezenas se organizam sozinhas em ordem crescente. Nos jogos gerados, dois jogos nunca têm mais de 12 dezenas em comum, para cada um ter a sua própria chance de 14 pontos.",
     "LotoFácil: novo Palpite inteligente (15 dezenas). Toque numa dezena para passar para Minhas dezenas.",
     "LotoFácil: o MEU JOGO começa vazio e aparece logo abaixo do quadro. Apagar minhas dezenas limpa também o MEU JOGO e os jogos.",
