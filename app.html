@@ -120,6 +120,8 @@ body[data-g=mega] .lfline{max-width:330px}
 .lfline input{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid var(--acc);text-align:center;font-weight:700;font-size:15px;background:var(--bg);color:var(--ink);padding:0;margin:0 auto}
 .lfline input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--bg))}
 .lfmini{margin-top:6px;gap:16px}
+.cloudst{margin-top:10px;font-size:13px;font-weight:600;color:var(--mute)}
+.cloudst.ok{color:var(--acc2)}.cloudst.err{color:var(--red)}
 #lf-palpite .ball{cursor:pointer;background:#e8c300;color:#3a2f00;border:0}
 #lf-palpite .ball.usada{background:var(--soft);color:var(--mute);outline:2px dashed #e8c300}
 #lf-palpite .ball:focus-visible{outline:3px solid var(--red)}
@@ -292,6 +294,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
         <button class="btn ghost" id="lf-copy">COPIAR JOGOS</button>
         <button class="btn" id="lf-caixa" title="Copia os jogos e abre o site oficial Loterias Online da CAIXA">COPIAR E APOSTAR<br>NO SITE DA CAIXA</button>
       </div>
+      <div class="cloudst" id="cloud-st" aria-live="polite"></div>
       <label class="qtd so-mega lfest">ESTRATÉGIA<select id="lf-estilo"><option value="esp">Espalhada: mais chance de quina</option><option value="conc">Concentrada no MEU JOGO</option></select><small id="lf-estilo-d"></small></label>
       <div class="lfgrid">
         <span class="lfl">Quantidade de repetição das dezenas</span><div class="lfline" id="lf-rep"></div>
@@ -472,7 +475,7 @@ const dayN=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);return m?Date.UTC(+
 const isoToBR=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
 const brToISO=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
 const weekday=s=>DIAS[new Date(dayN(s)*864e5).getUTCDay()];
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{if(window.ES_SYNC)window.ES_SYNC.mudou(k)}catch(e){}}};
 
 const DB={mega:new Map(),loto:new Map()};
 const LISTAS={mais:'MAIS SAÍRAM',menos:'MENOS SAÍRAM',rept:'MAIS REPETIRAM',pode:'PODEM SAIR'};
@@ -1609,6 +1612,63 @@ async function autoAtualizar(){
 }
 setInterval(autoAtualizar,5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoAtualizar()});
+
+
+/* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Supabase) =====
+   Os jogos ficam guardados na conta de cada acesso. Computador e celular, com o
+   mesmo e-mail e senha do aplicativo, leem e gravam no mesmo lugar.
+   Segurança: a senha da nuvem é derivada da senha do aplicativo (nunca sai do
+   aparelho em texto) e o banco só deixa cada conta ver e mexer nos próprios jogos. */
+(function(){
+  const C=window.ES_CONFIG||{},URL_=(C.supabaseUrl||'').replace(/\/$/,''),KEY=C.supabaseKey||'';
+  const CHAVES=['es-an','es-lf-minhas','es-mg-minhas','es-estilo','es-preco','es-tm','es-tm-edit','es-jogos','es-mine'];
+  const st=$('#cloud-st'),mostra=(t,c)=>{if(st){st.textContent=t;st.className='cloudst'+(c?' '+c:'')}};
+  if(!URL_||!KEY){mostra('');window.ES_SYNC={mudou(){}};return}
+  const raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  const meta=()=>{try{return JSON.parse(localStorage.getItem('es-sync'))||{}}catch(e){return{}}},setMeta=m=>{try{localStorage.setItem('es-sync',JSON.stringify(m))}catch(e){}};
+  const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  let tok=null,aplicando=false,timer=null;
+  async function senhaNuvem(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('es-nuvem|'+s.k+'|'+s.tk));return 'Es#'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
+  async function api(path,opt){opt=opt||{};const h=Object.assign({apikey:KEY,'Content-Type':'application/json'},opt.headers||{});if(tok&&!opt.semToken)h.Authorization='Bearer '+tok.access_token;
+    const r=await fetch(URL_+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+  async function entrar(){
+    const s=window.ES_AUTH&&window.ES_AUTH.sessao&&window.ES_AUTH.sessao();if(!s||!s.email||!s.tk)return false;
+    const m=meta();if(m.tok&&m.tok.email===s.email&&m.tok.exp>Date.now()+60000){tok=m.tok;return true}
+    if(m.tok&&m.tok.email===s.email&&m.tok.refresh_token){const r=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:m.tok.refresh_token},semToken:true});if(r.ok&&r.j.access_token){guarda(r.j,s.email);return true}}
+    const pw=await senhaNuvem(s);
+    let r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:s.email,password:pw},semToken:true});
+    if(!r.ok){const u=await api('/auth/v1/signup',{method:'POST',body:{email:s.email,password:pw},semToken:true});
+      if(u.ok&&u.j&&u.j.access_token){guarda(u.j,s.email);return true}
+      r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:s.email,password:pw},semToken:true})}
+    if(r.ok&&r.j.access_token){guarda(r.j,s.email);return true}
+    return false}
+  function guarda(j,email){tok={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email,uid:j.user&&j.user.id};const m=meta();m.tok=tok;setMeta(m)}
+  function pacote(){const d={};CHAVES.forEach(k=>{const v=raw(k);if(v!=null)d[k]=v});return d}
+  async function enviar(){
+    if(!await entrar()){mostra('☁ Sincronização: não consegui entrar na nuvem. Os jogos continuam gravados neste aparelho.','err');return}
+    const agora=new Date().toISOString(),r=await api('/rest/v1/jogos_salvos?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:tok.uid,dados:pacote(),atualizado_em:agora}});
+    if(r.ok){const m=meta();m.t=agora;m.sujo=false;setMeta(m);mostra('☁ Sincronizado às '+hora(agora)+' · computador e celular com os mesmos jogos','ok')}
+    else mostra('☁ Não consegui enviar para a nuvem agora. Tento de novo sozinho.','err')}
+  async function receber(){
+    if(!await entrar()){mostra('☁ Sincronização: não consegui entrar na nuvem. Os jogos continuam gravados neste aparelho.','err');return}
+    const r=await api('/rest/v1/jogos_salvos?select=dados,atualizado_em&user_id=eq.'+tok.uid);
+    if(!r.ok){mostra('☁ Sem conexão com a nuvem agora. Tento de novo sozinho.','err');return}
+    const row=r.j&&r.j[0],m=meta();
+    if(!row){await enviar();return}
+    /* aparelho que nunca sincronizou: sempre recebe o que está na nuvem primeiro */
+    if(m.t&&m.sujo&&m.t>=row.atualizado_em){await enviar();return}
+    if(m.t===row.atualizado_em){mostra('☁ Sincronizado às '+hora(row.atualizado_em)+' · computador e celular com os mesmos jogos','ok');return}
+    const d=row.dados||{};let mudou=false;
+    aplicando=true;CHAVES.forEach(k=>{const v=d[k]==null?null:d[k];if(raw(k)!==v){put(k,v);mudou=true}});aplicando=false;
+    m.t=row.atualizado_em;m.sujo=false;setMeta(m);
+    if(mudou){mostra('☁ Jogos do outro aparelho recebidos. Atualizando…','ok');setTimeout(()=>location.reload(),400)}
+    else mostra('☁ Sincronizado às '+hora(row.atualizado_em)+' · computador e celular com os mesmos jogos','ok')}
+  window.ES_SYNC={mudou(k){if(aplicando||!CHAVES.includes(k))return;const m=meta();m.sujo=true;setMeta(m);clearTimeout(timer);mostra('☁ Guardando na nuvem…');timer=setTimeout(()=>enviar().catch(()=>{}),1500)},agora:()=>receber()};
+  mostra('☁ Conectando à nuvem…');
+  setTimeout(()=>receber().catch(()=>mostra('☁ Sem conexão com a nuvem agora. Os jogos continuam gravados neste aparelho.','err')),1500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input'))receber().catch(()=>{})});
+  setInterval(()=>{if(document.visibilityState==='visible'&&!meta().sujo&&!(document.activeElement&&document.activeElement.matches('input')))receber().catch(()=>{})},60000);
+})();
 
 /* Novidades: aparecem uma vez por versão. */
 {const cfg=window.ES_CONFIG||{},nv=Array.isArray(cfg.novidades)?cfg.novidades:[];

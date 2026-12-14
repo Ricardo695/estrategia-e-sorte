@@ -7,11 +7,18 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.5.0",
+  versao: "2.6.0",
+
+  /* Nuvem (Supabase) para sincronizar os jogos entre computador e celular.
+     Estes dois valores são públicos: a proteção está nas regras do banco,
+     que só deixam cada conta ver e mexer nos próprios jogos. */
+  supabaseUrl: "https://gjmfaseiklrnfglwurdg.supabase.co",
+  supabaseKey: "sb_publishable_lSy7kwolcRXEldR83wF82Q_te6AWH2g",
 
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "Sincronização: os jogos, Minhas dezenas e o MEU JOGO ficam guardados na nuvem, na sua conta. O que você fizer no computador aparece no celular, e vice-versa.",
     "Mega Sena: painel novo, igual ao da LotoFácil e com as regras da Mega Sena: Dezenas criadas, Palpite inteligente, Minhas dezenas, MEU JOGO, estratégia para a quina, prêmios no conferidor e botão da Caixa.",
     "Mega Sena e LotoFácil: os jogos ficam gravados até você apagar e são conferidos sozinhos quando sai o resultado.",
     "LotoFácil: Minhas dezenas se organizam sozinhas em ordem crescente. Nos jogos gerados, dois jogos nunca têm mais de 12 dezenas em comum, para cada um ter a sua própria chance de 14 pontos.",
