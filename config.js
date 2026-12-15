@@ -7,7 +7,7 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.6.6",
+  versao: "2.6.7",
 
   /* Nuvem (Supabase) para sincronizar os jogos entre computador e celular.
      Estes dois valores são públicos: a proteção está nas regras do banco,
@@ -18,6 +18,7 @@ window.ES_CONFIG = {
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "O botão COPIAR E APOSTAR NO SITE DA CAIXA ganhou as cores azul e laranja.",
     "Administração: novo botão Mensagem para os clientes, para o dono trocar a mensagem de boas-vindas quando quiser.",
     "Mensagem de boas-vindas para cada cliente, explicando como o aplicativo ajuda a montar os jogos.",
     "No topo do aplicativo aparece até quando vai o seu acesso e quantos dias faltam.",
