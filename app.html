@@ -428,7 +428,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <label>Nome<input id="ad-nome" placeholder="Maria Souza"></label>
       <label>E-mail<input id="ad-email" type="email" placeholder="maria@email.com"></label>
       <label>Senha (4 caracteres)<div class="row" style="flex-wrap:nowrap"><input id="ad-senha" maxlength="4" style="text-transform:uppercase;letter-spacing:.3em;font-weight:700"><button class="btn ghost" type="button" id="ad-rand">Gerar</button></div></label>
-      <label>Validade<select id="ad-prazo"><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365" selected>1 ano</option><option value="0">Sem vencimento</option></select></label>
+      <label>Validade<select id="ad-prazo"><option value="7">1 semana</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365" selected>1 ano</option><option value="0">Sem vencimento</option></select></label>
       <label>Código do aparelho do comprador<input id="ad-dev" placeholder="ABCD-1234" style="text-transform:uppercase"></label>
     </div>
     <label class="chkline" style="margin-top:10px"><input type="checkbox" id="ad-livre"> Sem trava de aparelho (só para você ou testes)</label>
@@ -442,6 +442,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <textarea id="ad-recado"></textarea>
       <button class="btn ghost" data-copy="ad-recado">Copiar mensagem</button>
     </div>
+    <details id="ad-lista-box" open><summary>Todos os acessos</summary>
+      <div class="row"><button class="btn ghost" type="button" id="ad-lgo">Atualizar lista</button><span class="note" id="ad-lres"></span></div>
+      <div class="scroll" id="ad-lista"></div>
+      <p class="note">A lista vem do arquivo usuarios.js do GitHub. Se o mesmo e-mail aparece mais de uma vez, vale a linha mais nova (as antigas ficam marcadas como "substituída"). Para bloquear, renovar ou apagar alguém, é só pedir ao Claude ou editar o usuarios.js.</p>
+    </details>
     <details><summary>Encontrar um usuário para bloquear, renovar ou trocar de aparelho</summary>
       <div class="row"><input id="ad-busca" type="email" placeholder="maria@email.com" style="flex:1;min-width:200px"><button class="btn ghost" id="ad-bgo">Ver código</button></div>
       <p class="note" id="ad-bres"></p>
@@ -1719,10 +1724,30 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     $('#ad-out').hidden=false;amsg('Acesso gerado. Copie a linha e cole no usuarios.js do GitHub.',true);
   });
   document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const t=$('#'+b.dataset.copy);t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}));
+  /* lista de todos os acessos */
+  async function listaAcessos(){
+    $('#ad-lres').textContent='Carregando…';
+    const lista=await new Promise((ok,falha)=>{const sc=document.createElement('script');sc.src='usuarios.js?t='+Date.now();sc.onload=()=>{sc.remove();Array.isArray(window.ES_USUARIOS)?ok(window.ES_USUARIOS):falha()};sc.onerror=()=>{sc.remove();falha()};document.head.appendChild(sc)}).catch(()=>null);
+    if(!lista){$('#ad-lres').textContent='Sem conexão para carregar a lista.';return}
+    const hj=new Date();hj.setHours(0,0,0,0);const ult={};lista.forEach((u,i)=>{if(u&&u.k)ult[u.k]=i});
+    const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    let ativos=0;
+    const linhas=lista.map((u,i)=>{if(!u)return '';
+      let sit,cor='';const subst=ult[u.k]!==i;
+      if(subst){sit='substituída por uma linha mais nova';cor='var(--mute)'}
+      else if(u.ativo===false){sit='bloqueado';cor='var(--red)'}
+      else if(u.validade){const d=new Date(u.validade+'T00:00:00'),dias=Math.round((d-hj)/864e5);if(dias<0){sit='vencido';cor='var(--red)'}else{sit=dias===0?'ativo · vence hoje':'ativo · faltam '+dias+' dia'+(dias>1?'s':'');cor=dias<=3?'#b06d00':'var(--acc2)';ativos++}}
+      else{sit='ativo · sem vencimento';cor='var(--acc2)';ativos++}
+      return `<tr><td>${esc(u.nome)||'(sem nome)'}${u.admin?' <b>(administrador)</b>':''}</td><td>${u.validade?u.validade.split('-').reverse().join('/'):'sem vencimento'}</td><td style="color:${cor};font-weight:700">${sit}</td><td>${u.d?'preso a 1 aparelho':'qualquer aparelho'}</td></tr>`}).join('');
+    $('#ad-lista').innerHTML=`<table><thead><tr><th>Nome</th><th>Validade</th><th>Situação</th><th>Aparelho</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    $('#ad-lres').textContent=`${ativos} acesso${ativos===1?'':'s'} ativo${ativos===1?'':'s'} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  }
+  $('#ad-lgo').addEventListener('click',listaAcessos);
+  $('#b-admin').addEventListener('click',()=>listaAcessos());
   $('#ad-bgo').addEventListener('click',async()=>{const e=$('#ad-busca').value;if(!A.emailValido(e)){$('#ad-bres').textContent='Digite um e-mail válido.';return}const k=await A.chaveEmail(e);$('#ad-bres').textContent='Procure no usuarios.js (Ctrl+F) por: '+k.slice(0,16)});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ultimaVerif>10*60000)portao()});
-portao().then(ok=>{if(!ok)return;$('#gate').remove();document.body.classList.remove('locked');switchTo('mega')});
+portao().then(ok=>{if(!ok)return;$('#gate').remove();document.body.classList.remove('locked');switchTo('mega');setTimeout(()=>{if(!$('#admin').hidden)$('#ad-lgo').click()},2500)});
 }
 </script>
 </body>
