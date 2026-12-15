@@ -7,7 +7,7 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.6.0",
+  versao: "2.6.1",
 
   /* Nuvem (Supabase) para sincronizar os jogos entre computador e celular.
      Estes dois valores são públicos: a proteção está nas regras do banco,
@@ -18,6 +18,7 @@ window.ES_CONFIG = {
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "Novo botão ATUALIZAR AGORA, ao lado da frase da nuvem: traz na hora os jogos do outro aparelho e o concurso mais novo. O app também passou a achar sozinho o concurso novo mesmo quando a fonte de resultados está atrasada.",
     "Sincronização: os jogos, Minhas dezenas e o MEU JOGO ficam guardados na nuvem, na sua conta. O que você fizer no computador aparece no celular, e vice-versa.",
     "Mega Sena: painel novo, igual ao da LotoFácil e com as regras da Mega Sena: Dezenas criadas, Palpite inteligente, Minhas dezenas, MEU JOGO, estratégia para a quina, prêmios no conferidor e botão da Caixa.",
     "Mega Sena e LotoFácil: os jogos ficam gravados até você apagar e são conferidos sozinhos quando sai o resultado.",

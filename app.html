@@ -120,7 +120,9 @@ body[data-g=mega] .lfline{max-width:330px}
 .lfline input{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid var(--acc);text-align:center;font-weight:700;font-size:15px;background:var(--bg);color:var(--ink);padding:0;margin:0 auto}
 .lfline input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--bg))}
 .lfmini{margin-top:6px;gap:16px}
-.cloudst{margin-top:10px;font-size:13px;font-weight:600;color:var(--mute)}
+.cloudrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.cloudrow .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.cloudst{font-size:13px;font-weight:600;color:var(--mute)}
 .cloudst.ok{color:var(--acc2)}.cloudst.err{color:var(--red)}
 #lf-palpite .ball{cursor:pointer;background:#e8c300;color:#3a2f00;border:0}
 #lf-palpite .ball.usada{background:var(--soft);color:var(--mute);outline:2px dashed #e8c300}
@@ -294,7 +296,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
         <button class="btn ghost" id="lf-copy">COPIAR JOGOS</button>
         <button class="btn" id="lf-caixa" title="Copia os jogos e abre o site oficial Loterias Online da CAIXA">COPIAR E APOSTAR<br>NO SITE DA CAIXA</button>
       </div>
-      <div class="cloudst" id="cloud-st" aria-live="polite"></div>
+      <div class="cloudrow"><button class="btn ghost" type="button" id="cloud-btn">ATUALIZAR AGORA</button><div class="cloudst" id="cloud-st" aria-live="polite"></div></div>
       <label class="qtd so-mega lfest">ESTRATÉGIA<select id="lf-estilo"><option value="esp">Espalhada: mais chance de quina</option><option value="conc">Concentrada no MEU JOGO</option></select><small id="lf-estilo-d"></small></label>
       <div class="lfgrid">
         <span class="lfl">Quantidade de repetição das dezenas</span><div class="lfline" id="lf-rep"></div>
@@ -544,7 +546,10 @@ async function fetchDraw(g,n){
 async function getDraw(g,n){return DB[g].get(n)||(n>0?await fetchDraw(g,n):null)}
 async function drawPremio(g,n){let x=await getDraw(g,n);if(x&&!x.premios&&n>0){const y=await fetchDraw(g,n);if(y&&y.premios)x=y}return x}
 function dbMax(g){let b=null;for(const x of DB[g].values())if(!b||x.n>b.n)b=x;return b}
-async function latest(g){const x=await fetchDraw(g,'latest');const m=dbMax(g);return x&&(!m||x.n>=m.n)?x:m}
+async function latest(g){const x=await fetchDraw(g,'latest');const m=dbMax(g);let L=x&&(!m||x.n>=m.n)?x:m;
+  /* a fonte pode demorar a mostrar o mais novo: confere se o concurso seguinte já saiu */
+  for(let i=0;L&&i<3;i++){const y=await fetchDraw(g,L.n+1).catch(()=>null);if(!y||y.n!==L.n+1)break;L=y}
+  return L}
 function dbByDate(g,T){let b=null;for(const x of DB[g].values()){const d=dayN(x.date);if(d<=T&&(!b||x.n>b.n))b=x}return b?(dayN(b.date)===T?b:{...b,near:true}):null}
 async function byDate(g,T){
   const L=await latest(g);
@@ -1605,7 +1610,7 @@ async function autoAtualizar(){
   if(document.visibilityState!=='visible'||!state.cur||Date.now()-ultimaAuto<60000)return;
   ultimaAuto=Date.now();
   const g=state.g,antes=state.cur.n;offlineAte=0;
-  const L=await fetchLatest(g);
+  const L=await latest(g);
   if(!L||g!==state.g||L.n<=antes||!state.viewLatest)return;
   await load(L.n);
   setStatus(`Novo resultado: concurso ${L.n}, de ${L.date}. A análise dos ${AN_N[g]} últimos foi atualizada.`);
@@ -1623,7 +1628,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   const C=window.ES_CONFIG||{},URL_=(C.supabaseUrl||'').replace(/\/$/,''),KEY=C.supabaseKey||'';
   const CHAVES=['es-an','es-lf-minhas','es-mg-minhas','es-estilo','es-preco','es-tm','es-tm-edit','es-jogos','es-mine'];
   const st=$('#cloud-st'),mostra=(t,c)=>{if(st){st.textContent=t;st.className='cloudst'+(c?' '+c:'')}};
-  if(!URL_||!KEY){mostra('');window.ES_SYNC={mudou(){}};return}
+  if(!URL_||!KEY){mostra('');window.ES_SYNC={mudou(){}};$('#cloud-btn').addEventListener('click',async()=>{const g=state.g,L=await latest(g);if(L&&state.cur&&L.n>state.cur.n)load(L.n)});return}
   const raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   const meta=()=>{try{return JSON.parse(localStorage.getItem('es-sync'))||{}}catch(e){return{}}},setMeta=m=>{try{localStorage.setItem('es-sync',JSON.stringify(m))}catch(e){}};
   const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -1663,6 +1668,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     m.t=row.atualizado_em;m.sujo=false;setMeta(m);
     if(mudou){mostra('☁ Jogos do outro aparelho recebidos. Atualizando…','ok');setTimeout(()=>location.reload(),400)}
     else mostra('☁ Sincronizado às '+hora(row.atualizado_em)+' · computador e celular com os mesmos jogos','ok')}
+  async function agoraTudo(){
+    const bt=$('#cloud-btn');bt.disabled=true;bt.textContent='ATUALIZANDO…';
+    try{
+      const g=state.g,antes=state.cur?state.cur.n:0,L=await latest(g);
+      if(L&&g===state.g&&L.n>antes&&state.viewLatest!==false){offlineAte=0;await load(L.n);setStatus(`Novo resultado: concurso ${L.n}, de ${L.date}.`)}
+      if(meta().sujo)await enviar();
+      await receber();
+    }catch(e){mostra('☁ Sem conexão agora. Tente de novo em alguns segundos.','err')}
+    bt.disabled=false;bt.textContent='ATUALIZAR AGORA'}
+  $('#cloud-btn').addEventListener('click',()=>agoraTudo());
   window.ES_SYNC={mudou(k){if(aplicando||!CHAVES.includes(k))return;const m=meta();m.sujo=true;setMeta(m);clearTimeout(timer);mostra('☁ Guardando na nuvem…');timer=setTimeout(()=>enviar().catch(()=>{}),1500)},agora:()=>receber()};
   mostra('☁ Conectando à nuvem…');
   setTimeout(()=>receber().catch(()=>mostra('☁ Sem conexão com a nuvem agora. Os jogos continuam gravados neste aparelho.','err')),1500);
