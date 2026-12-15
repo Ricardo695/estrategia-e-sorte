@@ -218,6 +218,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 .pill b{font:700 19px/1.1 "Barlow Condensed",sans-serif}
 .news{background:#fff4c2;color:#3d3300;border-radius:16px;padding:16px 18px;border:1.5px solid #e8c300}
 .news h2{font-size:22px;margin-bottom:6px}
+.admsg{margin-top:12px;padding:14px;border:1.5px dashed var(--line);border-radius:14px;display:grid;gap:10px}
+.admsg label{display:grid;gap:6px;font-weight:600}
+.admsg textarea,.admsg input{font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .bv{background:#e8f7ee;color:#0b3d27;border-color:#1f9d63}.bv p{margin:6px 0 10px;line-height:1.5}.news ul{margin:6px 0 10px;padding-left:20px}
 .adm{border:2px dashed var(--acc)}
 .adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
@@ -254,8 +257,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 <main class="wrap">
   <section class="news bv" id="bv" hidden aria-labelledby="h-bv">
     <h2 id="h-bv">Bem-vindo ao Estratégia e Sorte!</h2>
-    <p>Este aplicativo é seu parceiro na hora de montar os jogos: ele analisa os últimos sorteios e organiza suas apostas de forma inteligente.</p>
-    <p>Mas loteria é sorte, e nenhum aplicativo garante prêmio. Use sua intuição, jogue com responsabilidade e boa sorte!</p>
+    <div id="bv-txt"></div>
     <button class="btn" id="bv-ok">Entendi, vamos jogar</button>
   </section>
   <section class="news" id="news" hidden aria-labelledby="h-news">
@@ -443,7 +445,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
       <label>Código do aparelho do comprador<input id="ad-dev" placeholder="ABCD-1234" style="text-transform:uppercase"></label>
     </div>
     <label class="chkline" style="margin-top:10px"><input type="checkbox" id="ad-livre"> Sem trava de aparelho (só para você ou testes)</label>
-    <div class="row" style="margin-top:14px"><button class="btn" id="ad-go">Gerar acesso</button><a class="btn ghost" id="ad-git" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Abrir usuarios.js no GitHub</a></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="ad-go">Gerar acesso</button><a class="btn ghost" id="ad-git" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Abrir usuarios.js no GitHub</a><button class="btn ghost" type="button" id="ad-msgbtn">Mensagem para os clientes</button></div>
+    <div class="admsg" id="ad-msgbox" hidden>
+      <p class="note">Esta é a mensagem de boas-vindas que cada cliente vê ao abrir o aplicativo. Quando você salva uma mensagem nova, ela aparece <b>uma vez</b> para cada cliente na próxima vez que ele abrir o app. Você não vê essa mensagem como cliente.</p>
+      <label>Título<input id="ad-msgt" maxlength="80"></label>
+      <label>Mensagem (deixe uma linha em branco para separar os parágrafos)<textarea id="ad-msgx" rows="6" maxlength="1200"></textarea></label>
+      <div class="row"><button class="btn" type="button" id="ad-msgsave">Salvar mensagem</button><button class="btn ghost" type="button" id="ad-msgpad">Voltar ao texto padrão</button></div>
+      <div class="status" id="ad-msgst"></div>
+    </div>
     <div class="status" id="ad-msg"></div>
     <div id="ad-out" hidden>
       <h3 style="font-size:20px;margin-top:14px">Linha para colar no usuarios.js</h3>
@@ -1020,6 +1029,15 @@ $('#ver').textContent=window.ES_CONFIG?.versao?'Versão '+window.ES_CONFIG.versa
 
 /* Portão de acesso: só abre com login válido, conferido online. */
 let ultimaVerif=0;
+const BV_PADRAO={titulo:'Bem-vindo ao Estratégia e Sorte!',texto:'Este aplicativo é seu parceiro na hora de montar os jogos: ele analisa os últimos sorteios e organiza suas apostas de forma inteligente.\n\nMas loteria é sorte, e nenhum aplicativo garante prêmio. Use sua intuição, jogue com responsabilidade e boa sorte!',versao:'padrao'};
+async function lerMensagemNuvem(){const C=window.ES_CONFIG||{};if(!C.supabaseUrl||!C.supabaseKey)return null;
+  try{const r=await fetch(C.supabaseUrl.replace(/\/$/,'')+'/rest/v1/config_app?select=valor&id=eq.boasvindas',{headers:{apikey:C.supabaseKey},cache:'no-store'});if(!r.ok)return null;const j=await r.json();const v=j&&j[0]&&j[0].valor;return v&&v.texto?v:null}catch(e){return null}}
+function mostrarBV(m){$('#h-bv').textContent=m.titulo||BV_PADRAO.titulo;const box=$('#bv-txt');box.innerHTML='';String(m.texto||'').split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.textContent=t;box.appendChild(p)})}
+async function boasVindas(kk){
+  try{const m=(await lerMensagemNuvem())||BV_PADRAO,chave=kk+'|'+(m.versao||'padrao'),vistos=ls.get('es-boasvindas')||[];
+    if(!kk||vistos.includes(chave)||(m.versao==='padrao'&&vistos.includes(kk)))return;
+    mostrarBV(m);$('#bv').hidden=false;
+    $('#bv-ok').onclick=()=>{const v=ls.get('es-boasvindas')||[];if(!v.includes(chave))v.push(chave);ls.set('es-boasvindas',v);$('#bv').hidden=true}}catch(e){}}
 async function portao(){
   const r=await window.ES_AUTH.verificar();
   if(!r.ok){location.replace('index.html'+(r.motivo&&r.motivo!=='sem-sessao'?'?motivo='+r.motivo:''));return false}
@@ -1033,10 +1051,8 @@ async function portao(){
      el.className='uval'+(dias<=1?' fim':dias<=3?' perto':'');el.title='Para renovar, fale com o suporte: '+((window.ES_CONFIG&&window.ES_CONFIG.contatoSuporte)||'');el.hidden=false}
    else el.hidden=true}
   $('#b-admin').hidden=$('#admin').hidden=!r.usuario.admin;
-  /* boas-vindas: uma vez para cada cliente (o dono não vê) */
-  try{const vistos=ls.get('es-boasvindas')||[],kk=(window.ES_AUTH.sessao()||{}).k||r.usuario.email;
-    if(!r.usuario.admin&&kk&&!vistos.includes(kk)){$('#bv').hidden=false;
-      $('#bv-ok').onclick=()=>{const v=ls.get('es-boasvindas')||[];if(!v.includes(kk))v.push(kk);ls.set('es-boasvindas',v);$('#bv').hidden=true}}}catch(e){}
+  /* boas-vindas: uma vez para cada cliente (o dono não vê); o texto pode vir da nuvem, editado pelo dono */
+  if(!r.usuario.admin)boasVindas((window.ES_AUTH.sessao()||{}).k||r.usuario.email);
   return true;
 }
 
@@ -1720,7 +1736,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     }catch(e){mostra('☁ Sem conexão agora. Tente de novo em alguns segundos.','err')}
     bt.disabled=false;bt.textContent='ATUALIZAR AGORA'}
   $('#cloud-btn').addEventListener('click',()=>agoraTudo());
-  window.ES_SYNC={mudou(k){if(aplicando||!CHAVES.includes(k))return;const m=meta();m.sujo=true;setMeta(m);clearTimeout(timer);mostra('☁ Guardando na nuvem…');timer=setTimeout(()=>enviar().catch(()=>{}),1500)},agora:()=>receber()};
+  window.ES_SYNC_TOKEN=async()=>(await entrar())?tok.access_token:null;
+  window.ES_SYNC={token:()=>window.ES_SYNC_TOKEN(),mudou(k){if(aplicando||!CHAVES.includes(k))return;const m=meta();m.sujo=true;setMeta(m);clearTimeout(timer);mostra('☁ Guardando na nuvem…');timer=setTimeout(()=>enviar().catch(()=>{}),1500)},agora:()=>receber()};
   mostra('☁ Conectando à nuvem…');
   setTimeout(()=>receber().catch(()=>mostra('☁ Sem conexão com a nuvem agora. Os jogos continuam gravados neste aparelho.','err')),1500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input'))receber().catch(()=>{})});
@@ -1761,6 +1778,23 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     $('#ad-out').hidden=false;amsg('Acesso gerado. Copie a linha e cole no usuarios.js do GitHub.',true);
   });
   document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const t=$('#'+b.dataset.copy);t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}));
+  /* mensagem para os clientes (guardada na nuvem; só a conta do dono pode gravar) */
+  $('#ad-msgbtn').addEventListener('click',async()=>{const box=$('#ad-msgbox');box.hidden=!box.hidden;if(box.hidden)return;
+    $('#ad-msgst').textContent='Carregando a mensagem atual…';$('#ad-msgst').className='status';
+    const m=(await lerMensagemNuvem())||BV_PADRAO;$('#ad-msgt').value=m.titulo||'';$('#ad-msgx').value=m.texto||'';
+    $('#ad-msgst').textContent=m.versao==='padrao'?'Mostrando o texto padrão.':'Mensagem salva em '+new Date(m.versao).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.'});
+  $('#ad-msgpad').addEventListener('click',()=>{$('#ad-msgt').value=BV_PADRAO.titulo;$('#ad-msgx').value=BV_PADRAO.texto;$('#ad-msgst').textContent='Texto padrão colocado na caixa. Toque em Salvar mensagem para enviar aos clientes.'});
+  $('#ad-msgsave').addEventListener('click',async()=>{
+    const titulo=$('#ad-msgt').value.trim(),texto=$('#ad-msgx').value.trim(),st=$('#ad-msgst');
+    if(texto.length<10){st.className='status warn';st.textContent='Escreva a mensagem (pelo menos 10 letras).';return}
+    st.className='status';st.textContent='Salvando…';
+    const tok=window.ES_SYNC&&window.ES_SYNC.token?await window.ES_SYNC.token():null,C=window.ES_CONFIG||{};
+    if(!tok){st.className='status warn';st.textContent='Não consegui conectar à nuvem. Confira a internet e tente de novo.';return}
+    const versao=new Date().toISOString();
+    try{const r=await fetch(C.supabaseUrl.replace(/\/$/,'')+'/rest/v1/config_app?on_conflict=id',{method:'POST',headers:{apikey:C.supabaseKey,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'boasvindas',valor:{titulo:titulo||BV_PADRAO.titulo,texto,versao},atualizado_em:versao})});
+      if(r.ok){st.textContent='Mensagem salva! Cada cliente vai ver uma vez, na próxima vez que abrir o aplicativo.'}
+      else{st.className='status warn';st.textContent='A nuvem não aceitou salvar (código '+r.status+'). Só a conta do dono pode trocar a mensagem.'}}
+    catch(e){st.className='status warn';st.textContent='Sem conexão agora. Tente de novo.'}});
   /* lista de todos os acessos */
   async function listaAcessos(){
     $('#ad-lres').textContent='Carregando…';
