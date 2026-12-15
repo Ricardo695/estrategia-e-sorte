@@ -254,7 +254,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
   </section>
   <section class="card" aria-labelledby="h-conc">
     <h2 id="h-conc">Escolha o concurso</h2>
-    <p class="lead">Preencha a data <em>ou</em> o número do concurso. O outro campo é preenchido sozinho.</p>
+    <p class="lead">Preencha a data <em>ou</em> o número do concurso. O outro campo é preenchido sozinho. <span id="prox-sorteio"></span></p>
     <div class="row">
       <label>Data do sorteio<input type="date" id="f-date"></label>
       <label>Concurso<input type="number" id="f-num" min="1" inputmode="numeric"></label>
@@ -508,6 +508,7 @@ function norm(g,j){
       if(!pts&&g==='loto'&&+r.faixa>=1)pts=16-(+r.faixa);if(!pts&&g==='mega'){pts=/sena/i.test(desc)?6:/quina/i.test(desc)?5:/quadra/i.test(desc)?4:(+r.faixa>=1?7-(+r.faixa):0)}
       const v=Number(r.valorPremio??r.valor),gn=Number(r.numeroDeGanhadores??r.ganhadores);if(pts&&isFinite(v))pr[pts]={v,gn:isFinite(gn)?gn:null}}
     if(Object.keys(pr).length)x.premios=pr}}catch(e){}
+  try{const dp=String(j.dataProximoConcurso||'');if(/^\d{2}\/\d{2}\/\d{4}$/.test(dp))x.prox={data:dp,n:+(j.numeroConcursoProximo??j.proximoConcurso)||x.n+1,valor:Number(j.valorEstimadoProximoConcurso)||0}}catch(e){}
   return valid(g,x)?x:null;
 }
 /* Fontes online. Para o último resultado, todas são consultadas ao mesmo tempo
@@ -621,7 +622,23 @@ const ball=(v,cls='')=>`<span class="ball ${cls}">${pad(v)}</span>`;
 const chip=(v,t)=>`<span class="chip"><b>${pad(v)}</b><i>${t}</i></span>`;
 
 function renderAll(){renderRes();renderStats();renderGrid();renderMine();renderGames();renderTeimo();renderAnalise();renderCheckBoxes(false);preencherConcursos()}
-function renderRes(){
+/* Próximo sorteio: a data oficial vem com o resultado; se faltar, usa o calendário
+   (Mega-Sena: terça e quinta às 21h, domingo às 11h; LotoFácil: segunda a sexta às 21h, domingo às 11h). */
+function proximoSorteio(g){
+  const L=dbMax(g),dias=g==='mega'?[0,2,4]:[0,1,2,3,4,5],nomeD=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const hora=d=>d.getDay()===0?'11h':'21h',fmt=d=>`${nomeD[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+  let d=null,n=L?L.n+1:0,valor=0;
+  if(L&&L.prox){const [dd,mm,aa]=L.prox.data.split('/').map(Number);d=new Date(aa,mm-1,dd);n=L.prox.n||n;valor=L.prox.valor||0}
+  const agora=new Date();
+  if(!d||d<new Date(agora.getFullYear(),agora.getMonth(),agora.getDate())){
+    d=new Date(agora);d.setHours(0,0,0,0);
+    for(let i=0;i<8;i++){const fim=new Date(d);fim.setHours(d.getDay()===0?11:21,30,0,0);if(dias.includes(d.getDay())&&(i>0||agora<fim))break;d.setDate(d.getDate()+1)}
+    valor=0;
+  }
+  return `<b>Próximo sorteio da ${CFG[g].name}:</b> ${n?'concurso '+n+', ':''}${fmt(d)}, às ${hora(d)}${valor?' · prêmio estimado de '+brl(valor):''}.`;
+}
+function renderProx(){const el=$('#prox-sorteio');if(el)try{el.innerHTML=proximoSorteio(state.g)}catch(e){el.textContent=''}}
+function renderRes(){renderProx();
   const x=state.cur;
   const nx=state.next;
   const nextBox=nx?`<div class="next"><b>Próximo concurso: ${nx.n}</b><br>${nx.data?`O resultado de ${weekday(nx.data).toLowerCase()}, ${nx.data}, ainda não foi divulgado.`:'O resultado ainda não foi divulgado.'} A Caixa publica logo após o sorteio (por volta das 21h, horário de Brasília); toque em Atualizar resultados mais tarde. A análise abaixo usa os ${AN_N[state.g]} últimos concursos já sorteados.</div>`:'';
