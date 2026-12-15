@@ -217,7 +217,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 .pill{display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;padding:4px 12px;border-radius:10px;background:#fff4c2;color:#3d3300;font-size:12px;font-weight:600;line-height:1.15;white-space:nowrap}
 .pill b{font:700 19px/1.1 "Barlow Condensed",sans-serif}
 .news{background:#fff4c2;color:#3d3300;border-radius:16px;padding:16px 18px;border:1.5px solid #e8c300}
-.news h2{font-size:22px;margin-bottom:6px}.news ul{margin:6px 0 10px;padding-left:20px}
+.news h2{font-size:22px;margin-bottom:6px}
+.bv{background:#e8f7ee;color:#0b3d27;border-color:#1f9d63}.bv p{margin:6px 0 10px;line-height:1.5}.news ul{margin:6px 0 10px;padding-left:20px}
 .adm{border:2px dashed var(--acc)}
 .adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .adm input,.adm select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px;color:var(--ink)}
@@ -251,6 +252,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 </header>
 
 <main class="wrap">
+  <section class="news bv" id="bv" hidden aria-labelledby="h-bv">
+    <h2 id="h-bv">Bem-vindo ao Estratégia e Sorte!</h2>
+    <p>Este aplicativo é seu parceiro na hora de montar os jogos: ele analisa os últimos sorteios e organiza suas apostas de forma inteligente.</p>
+    <p>Mas loteria é sorte, e nenhum aplicativo garante prêmio. Use sua intuição, jogue com responsabilidade e boa sorte!</p>
+    <button class="btn" id="bv-ok">Entendi, vamos jogar</button>
+  </section>
   <section class="news" id="news" hidden aria-labelledby="h-news">
     <h2 id="h-news">Novidades da versão <span id="news-v"></span></h2>
     <ul id="news-l"></ul>
@@ -1026,6 +1033,10 @@ async function portao(){
      el.className='uval'+(dias<=1?' fim':dias<=3?' perto':'');el.title='Para renovar, fale com o suporte: '+((window.ES_CONFIG&&window.ES_CONFIG.contatoSuporte)||'');el.hidden=false}
    else el.hidden=true}
   $('#b-admin').hidden=$('#admin').hidden=!r.usuario.admin;
+  /* boas-vindas: uma vez para cada cliente (o dono não vê) */
+  try{const vistos=ls.get('es-boasvindas')||[],kk=(window.ES_AUTH.sessao()||{}).k||r.usuario.email;
+    if(!r.usuario.admin&&kk&&!vistos.includes(kk)){$('#bv').hidden=false;
+      $('#bv-ok').onclick=()=>{const v=ls.get('es-boasvindas')||[];if(!v.includes(kk))v.push(kk);ls.set('es-boasvindas',v);$('#bv').hidden=true}}}catch(e){}
   return true;
 }
 
