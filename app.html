@@ -120,6 +120,10 @@ body[data-g=mega] .lfline{max-width:330px}
 .lfline input{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid var(--acc);text-align:center;font-weight:700;font-size:15px;background:var(--bg);color:var(--ink);padding:0;margin:0 auto}
 .lfline input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--bg))}
 .lfmini{margin-top:6px;gap:16px}
+.uval{font-size:14px;font-weight:800;padding:7px 14px;border-radius:999px;background:#fff;color:#0b5d3b;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.uval.perto{background:#fff3cd;color:#7a4f00}
+.uval.fim{background:#ffe1e1;color:#a01818}
+@media (max-width:640px){.uval{white-space:normal;font-size:13px}}
 .cloudrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .cloudrow .btn{min-height:40px;padding:8px 14px;font-size:14px}
 .cloudst{font-size:13px;font-weight:600;color:var(--mute)}
@@ -236,7 +240,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
 <header class="top">
   <div class="bar">
     <div class="brand"><img src="icon-192.png" alt="">ESTRATÉGIA E SORTE</div>
-    <div class="user"><span class="rcm" id="u-name"><b>RCM</b>sistemas</span><button class="tbtn" id="b-admin" hidden>Administração</button><button class="tbtn" id="b-inst" hidden>Instalar</button><button class="tbtn" id="b-out">Sair</button></div>
+    <div class="user"><span class="rcm" id="u-name"><b>RCM</b>sistemas</span><span class="uval" id="u-val" hidden></span><button class="tbtn" id="b-admin" hidden>Administração</button><button class="tbtn" id="b-inst" hidden>Instalar</button><button class="tbtn" id="b-out">Sair</button></div>
   </div>
   <h1>Aplicativo Estratégia e Sorte</h1>
   <p>Análise dos últimos sorteios, gerador de jogos, teimosinhas e conferência.</p>
@@ -1016,6 +1020,11 @@ async function portao(){
   const marca=(window.ES_CONFIG&&window.ES_CONFIG.marca)||'RCMsistemas',mm=/^(RCM)(.*)$/.exec(marca);
   $('#u-name').innerHTML='';const lg=document.createElement('img');lg.src='rcm-logo.svg';lg.alt=marca;lg.onerror=()=>{$('#u-name').innerHTML='';if(mm){const b=document.createElement('b');b.textContent=mm[1];$('#u-name').append(b,mm[2])}else $('#u-name').textContent=marca};$('#u-name').append(lg);
   $('#u-name').title=r.usuario.email;
+  {const v=r.usuario.validade,el=$('#u-val');
+   if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v)){const hj=new Date();hj.setHours(0,0,0,0);const dias=Math.round((new Date(v+'T00:00:00')-hj)/864e5),br=v.split('-').reverse().join('/');
+     el.textContent=(r.usuario.nome?r.usuario.nome.split(' ')[0]+', s':'S')+'eu acesso vale até '+br+(dias===0?' (vence hoje)':' (falta'+(dias>1?'m ':' ')+dias+' dia'+(dias>1?'s':'')+')');
+     el.className='uval'+(dias<=1?' fim':dias<=3?' perto':'');el.title='Para renovar, fale com o suporte: '+((window.ES_CONFIG&&window.ES_CONFIG.contatoSuporte)||'');el.hidden=false}
+   else el.hidden=true}
   $('#b-admin').hidden=$('#admin').hidden=!r.usuario.admin;
   return true;
 }

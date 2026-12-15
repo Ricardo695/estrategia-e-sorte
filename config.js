@@ -7,7 +7,7 @@
 window.ES_CONFIG = {
   nome: "Estratégia e Sorte",
   marca: "RCMsistemas",
-  versao: "2.6.3",
+  versao: "2.6.4",
 
   /* Nuvem (Supabase) para sincronizar os jogos entre computador e celular.
      Estes dois valores são públicos: a proteção está nas regras do banco,
@@ -18,6 +18,7 @@ window.ES_CONFIG = {
   /* Novidades mostradas UMA vez para cada usuário quando a versão muda.
      Ao publicar uma melhoria: aumente a "versao" acima e escreva aqui. */
   novidades: [
+    "No topo do aplicativo aparece até quando vai o seu acesso e quantos dias faltam.",
     "Logo abaixo de Escolha o concurso aparece a data do próximo sorteio da Mega Sena e da LotoFácil, com o número do concurso e o prêmio estimado.",
     "Administração: nova validade de 1 semana e a lista de todos os acessos, com nome, validade, situação e aparelho de cada um.",
     "Novo botão ATUALIZAR AGORA, ao lado da frase da nuvem: traz na hora os jogos do outro aparelho e o concurso mais novo. O app também passou a achar sozinho o concurso novo mesmo quando a fonte de resultados está atrasada.",
